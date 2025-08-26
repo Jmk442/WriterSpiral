@@ -1,0 +1,464 @@
+//const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const OpenAI = require('openai');
+
+const app = express();
+const PORT = 5000;
+
+app.use(express.json());
+app.use(express.static(__dirname));
+
+// Route landing page as default
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'landing.html'));
+});
+
+// Route main app
+app.get('/app', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Route focus mode
+app.get('/focus', (req, res) => {
+  res.sendFile(path.join(__dirname, 'focus.html'));
+});
+
+app.get('/focus.html', (req, res) => {
+  res.sendFile(path.join(__dirname, 'focus.html'));
+});
+
+// Route subscription page
+app.get('/subscription', (req, res) => {
+  res.sendFile(path.join(__dirname, 'subscription.html'));
+});
+
+// Subscription and usage tracking
+const usageFile = path.join(__dirname, 'user-usage.json');
+
+function getUserUsage(userId = 'default') {
+  try {
+    if (fs.existsSync(usageFile)) {
+      const data = JSON.parse(fs.readFileSync(usageFile, 'utf-8'));
+      return data[userId] || createNewUserUsage();
+    }
+  } catch (err) {
+    console.error('Failed to load user usage:', err);
+  }
+  return createNewUserUsage();
+}
+
+function createNewUserUsage() {
+  return {
+    plan: 'free',
+    planDate: new Date().toISOString(),
+    monthlyUsage: {
+      chaptersProcessed: 0,
+      versionsSaved: 0,
+      rewritesUsed: 0,
+      lastReset: new Date().toISOString()
+    },
+    totalUsage: {
+      chaptersProcessed: 0,
+      versionsSaved: 0,
+      rewritesUsed: 0
+    }
+  };
+}
+
+function saveUserUsage(userId = 'default', usage) {
+  try {
+    let allUsage = {};
+    if (fs.existsSync(usageFile)) {
+      allUsage = JSON.parse(fs.readFileSync(usageFile, 'utf-8'));
+    }
+    allUsage[userId] = usage;
+    fs.writeFileSync(usageFile, JSON.stringify(allUsage, null, 2), 'utf-8');
+    return true;
+  } catch (err) {
+    console.error('Failed to save user usage:', err);
+    return false;
+  }
+}
+
+function checkAndResetMonthlyUsage(usage) {
+  const lastReset = new Date(usage.monthlyUsage.lastReset);
+  const now = new Date();
+
+  // Reset if it's a new month
+  if (lastReset.getMonth() !== now.getMonth() || lastReset.getFullYear() !== now.getFullYear()) {
+    usage.monthlyUsage = {
+      chaptersProcessed: 0,
+      versionsSaved: 0,
+      rewritesUsed: 0,
+      lastReset: now.toISOString()
+    };
+  }
+
+  return usage;
+}
+
+function canUserPerformAction(userId, action) {
+  const usage = getUserUsage(userId);
+  const updatedUsage = checkAndResetMonthlyUsage(usage);
+
+  if (updatedUsage.plan === 'premium') {
+    return { allowed: true, usage: updatedUsage };
+  }
+
+  // Free tier limits
+  const limits = {
+    chaptersProcessed: 3,
+    versionsSaved: 5,
+    rewritesUsed: 10
+  };
+
+  const allowed = updatedUsage.monthlyUsage[action] < limits[action];
+  return { allowed, usage: updatedUsage, limit: limits[action], current: updatedUsage.monthlyUsage[action] };
+}
+
+// Usage tracking endpoint
+app.get('/usage/:userId', (req, res) => {
+  const userId = req.params.userId || 'default';
+  const usage = getUserUsage(userId);
+  const updatedUsage = checkAndResetMonthlyUsage(usage);
+  saveUserUsage(userId, updatedUsage);
+  res.json(updatedUsage);
+});
+
+app.get('/usage', (req, res) => {
+  const userId = 'default';
+  const usage = getUserUsage(userId);
+  const updatedUsage = checkAndResetMonthlyUsage(usage);
+  saveUserUsage(userId, updatedUsage);
+  res.json(updatedUsage);
+});
+
+// Plan update endpoint
+app.post('/update-plan', (req, res) => {
+  const { userId = 'default', plan, planDate } = req.body;
+  const usage = getUserUsage(userId);
+  usage.plan = plan;
+  usage.planDate = planDate || new Date().toISOString();
+
+  if (saveUserUsage(userId, usage)) {
+    res.json({ message: 'Plan updated successfully', usage });
+  } else {
+    res.status(500).json({ message: 'Failed to update plan' });
+  }
+});
+
+const versionsDir = path.join(__dirname, 'versions');
+if (!fs.existsSync(versionsDir)) {
+  fs.mkdirSync(versionsDir);
+}
+
+let versionCounter = 1;
+
+// --- Save route ---
+app.post('/save', (req, res) => {
+  const content = req.body.content || '';
+  const title   = req.body.title || '';
+  const userId = req.body.userId || 'default';
+
+  // Check usage limits
+  const usageCheck = canUserPerformAction(userId, 'versionsSaved');
+  if (!usageCheck.allowed) {
+    return res.status(429).json({ 
+      message: `Free tier limit reached: ${usageCheck.current}/${usageCheck.limit} versions this month. Upgrade to Premium for unlimited saves.`,
+      upgradeRequired: true,
+      usage: usageCheck.usage
+    });
+  }
+
+  let safeTitle = title.trim().replace(/\s+/g, '_').replace(/[^A-Za-z0-9_\-]/g, '');
+  if (safeTitle === '') safeTitle = 'untitled';
+
+  const versionStr = String(versionCounter).padStart(3, '0');
+  const timestamp  = new Date().toISOString().replace(/:/g, '-');
+  const filename   = `v${versionStr}_${safeTitle}_${timestamp}.txt`;
+  const filepath   = path.join(versionsDir, filename);
+
+  try {
+    fs.writeFileSync(filepath, content, 'utf-8');
+    console.log(`Saved new version: ${filename}`);
+    versionCounter++;
+
+    // Update usage
+    usageCheck.usage.monthlyUsage.versionsSaved++;
+    usageCheck.usage.totalUsage.versionsSaved++;
+    saveUserUsage(userId, usageCheck.usage);
+
+    res.json({ 
+      message: `Saved as ${filename}`,
+      usage: usageCheck.usage
+    });
+  } catch (err) {
+    console.error('Save failed:', err);
+    res.status(500).json({ message: 'Failed to save file', error: err.toString() });
+  }
+});
+
+// --- Versions route ---
+app.get('/versions', (req, res) => {
+  try {
+    const files = fs.readdirSync(versionsDir);
+    files.sort((a, b) => fs.statSync(path.join(versionsDir, b)).mtimeMs - fs.statSync(path.join(versionsDir, a)).mtimeMs);
+    res.json(files);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to read versions', error: err.toString() });
+  }
+});
+
+// --- Export all route ---
+app.get('/export-all', (req, res) => {
+  try {
+    const files = fs.readdirSync(versionsDir);
+    const allContent = files.map(file => {
+      const text = fs.readFileSync(path.join(versionsDir, file), 'utf-8');
+      return `### ${file}\n\n${text}\n`;
+    }).join("\n\n");
+    res.setHeader('Content-Type', 'text/plain');
+    res.send(allContent);
+  } catch (err) {
+    res.status(500).send('Failed to export all: ' + err.toString());
+  }
+});
+
+// --- Rewrite route (uses OpenAI API) ---
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const TONE_GUIDELINES = `
+You are rewriting content from "Awakening Through the Spiral" - a deeply personal memoir that must maintain its established tone:
+
+CRITICAL TONE REQUIREMENTS:
+- **Deeply Personal & Memoir-Driven**: Keep the personal journey perspective using "I" and intimate recounting
+- **Interweaving Personal with Universal**: Blend personal anecdotes with philosophical, spiritual, and scientific insights
+- **Exploratory and Questioning**: Maintain an inquiring, reflective style that poses questions rather than states definitive answers
+- **Felt Experience & Intuition**: Highlight truths that are "meant to be felt" - intuition as "everyday language of consciousness"
+- **Resilient Growth-Oriented**: Frame trauma as "catalyst for profound growth" with optimistic transformation focus
+- **Interconnected Patterns**: Draw attention to synchronicity, sacred geometry, and "infinite unfolding spiral of experience"
+
+REWRITING GOALS:
+- Lower reading level for wider audience appeal while preserving the unique voice
+- Maintain the experiential, reflective, questioning, and resilient tone
+- Keep the bridge between personal adversity and universal interconnectedness
+- Preserve all philosophical depth but make it more accessible
+`;
+
+app.post('/rewrite', async (req, res) => {
+  const content = req.body.content || '';
+  const readingLevel = req.body.readingLevel || 'grade 5';
+  const rewriteType = req.body.rewriteType || 'accessibility';
+  const userId = req.body.userId || 'default';
+
+  if (!process.env.OPENAI_API_KEY) {
+    return res.status(500).json({ 
+      message: "OpenAI API key not configured. Please set OPENAI_API_KEY in environment variables." 
+    });
+  }
+
+  // Check usage limits
+  const usageCheck = canUserPerformAction(userId, 'rewritesUsed');
+  if (!usageCheck.allowed) {
+    return res.status(429).json({ 
+      message: `Free tier limit reached: ${usageCheck.current}/${usageCheck.limit} AI rewrites this month. Upgrade to Premium for unlimited rewrites.`,
+      upgradeRequired: true,
+      usage: usageCheck.usage
+    });
+  }
+
+  // For free users, only allow accessibility rewrites
+  if (usageCheck.usage.plan === 'free' && rewriteType === 'flow') {
+    return res.status(403).json({
+      message: 'Flow improvement is a Premium feature. Upgrade to access both rewrite types.',
+      upgradeRequired: true,
+      usage: usageCheck.usage
+    });
+  }
+
+  try {
+    let systemPrompt = TONE_GUIDELINES;
+
+    if (rewriteType === 'accessibility') {
+      systemPrompt += `\nRewrite this text to be readable at ${readingLevel} level while maintaining ALL the tone requirements above. Make complex concepts more accessible without losing depth or personal voice.`;
+    } else if (rewriteType === 'flow') {
+      systemPrompt += `\nImprove the flow and smoothness of this text while maintaining ALL the tone requirements above. Keep the same reading level but enhance transitions and narrative flow.`;
+    }
+
+    const response = await client.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content }
+      ],
+    });
+
+    const rewritten = response.choices[0].message.content;
+
+    // Update usage
+    usageCheck.usage.monthlyUsage.rewritesUsed++;
+    usageCheck.usage.totalUsage.rewritesUsed++;
+    saveUserUsage(userId, usageCheck.usage);
+
+    res.json({ 
+      rewritten, 
+      originalLength: content.length, 
+      rewrittenLength: rewritten.length,
+      usage: usageCheck.usage
+    });
+  } catch (err) {
+    console.error("Rewrite failed:", err);
+    res.status(500).json({ message: "Rewrite failed", error: err.toString() });
+  }
+});
+
+// --- Chapter Import/Split Route ---
+app.post('/import-book', (req, res) => {
+  const { bookContent, chapterMarkers } = req.body;
+
+  if (!bookContent) {
+    return res.status(400).json({ message: 'Book content is required' });
+  }
+
+  try {
+    // Split book into chapters based on markers (default: lines starting with "Chapter")
+    const markers = chapterMarkers || /^(Chapter|CHAPTER).*$/gm;
+    const chapters = [];
+
+    const lines = bookContent.split('\n');
+    let currentChapter = { title: '', content: '', startLine: 0 };
+    let chapterIndex = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+
+      if (line.match(markers)) {
+        // Save previous chapter if it has content
+        if (currentChapter.content.trim()) {
+          chapters.push({
+            ...currentChapter,
+            id: `chapter_${chapterIndex}`,
+            wordCount: currentChapter.content.trim().split(/\s+/).length
+          });
+          chapterIndex++;
+        }
+
+        // Start new chapter
+        currentChapter = {
+          title: line.trim() || `Chapter ${chapterIndex + 1}`,
+          content: '',
+          startLine: i
+        };
+      } else {
+        currentChapter.content += line + '\n';
+      }
+    }
+
+    // Add final chapter
+    if (currentChapter.content.trim()) {
+      chapters.push({
+        ...currentChapter,
+        id: `chapter_${chapterIndex}`,
+        wordCount: currentChapter.content.trim().split(/\s+/).length
+      });
+    }
+
+    // Save chapters to chapter flow
+    const chapterFlow = {
+      chapters: chapters.map((ch, index) => ({
+        id: ch.id,
+        title: ch.title,
+        order: index,
+        wordCount: ch.wordCount,
+        status: 'pending',
+        originalContent: ch.content.trim()
+      })),
+      totalWordCount: chapters.reduce((sum, ch) => sum + ch.wordCount, 0),
+      importDate: new Date().toISOString()
+    };
+
+    saveChapterFlow(chapterFlow);
+
+    res.json({ 
+      message: `Successfully imported ${chapters.length} chapters with ${chapterFlow.totalWordCount} total words`,
+      chapters: chapterFlow.chapters
+    });
+
+  } catch (err) {
+    console.error('Import failed:', err);
+    res.status(500).json({ message: 'Failed to import book', error: err.toString() });
+  }
+});
+
+// --- Chapter Processing Route ---
+app.post('/process-chapter', async (req, res) => {
+  const { chapterId, action } = req.body;
+
+  try {
+    const chapterFlow = loadChapterFlow();
+    const chapter = chapterFlow.chapters.find(ch => ch.id === chapterId);
+
+    if (!chapter) {
+      return res.status(404).json({ message: 'Chapter not found' });
+    }
+
+    if (action === 'load') {
+      res.json({ 
+        title: chapter.title, 
+        content: chapter.processedContent || chapter.originalContent,
+        wordCount: chapter.wordCount,
+        status: chapter.status 
+      });
+    } else if (action === 'mark-complete') {
+      chapter.status = 'completed';
+      chapter.processedDate = new Date().toISOString();
+      saveChapterFlow(chapterFlow);
+      res.json({ message: 'Chapter marked as complete', chapter });
+    }
+
+  } catch (err) {
+    console.error('Chapter processing failed:', err);
+    res.status(500).json({ message: 'Chapter processing failed', error: err.toString() });
+  }
+});
+
+// --- Serve individual version files ---
+app.get('/versions/:filename', (req, res) => {
+  try {
+    const filename = req.params.filename;
+    const filepath = path.join(versionsDir, filename);
+    if (fs.existsSync(filepath)) {
+      const content = fs.readFileSync(filepath, 'utf-8');
+      res.json({ content });
+    } else {
+      res.status(404).json({ message: 'Version not found' });
+    }
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to load version', error: err.toString() });
+  }
+});
+
+// --- Chapter Flow Management ---
+const chaptersFile = path.join(__dirname, 'chapter-flow.json');
+
+function loadChapterFlow() {
+  try {
+    if (fs.existsSync(chaptersFile)) {
+      const data = fs.readFileSync(chaptersFile, 'utf-8');
+      return JSON.parse(data);
+    }
+  } catch (err) {
+    console.error('Failed to load chapter flow:', err);
+  }
+  return { chapters: [] };
+}
+
+function saveChapterFlow(chapterFlow) {
+  try {
+    fs.writeFileSync(chaptersFile, JSON.stringify(chapterFlow, null, 2), 'utf-8');
+    return true;
+  } catch (err) {
+    console.error('Failed to save chapter flow:', err);
+    return false;
+  }

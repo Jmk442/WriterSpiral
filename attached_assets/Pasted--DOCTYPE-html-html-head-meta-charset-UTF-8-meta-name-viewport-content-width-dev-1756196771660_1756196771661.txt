@@ -1,0 +1,1326 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiral Author - AI-Powered Memoir Writing & Editing Tool</title>
+  <meta name="description" content="Professional memoir writing platform with AI rewriting, chapter management, voice dictation, and version control. Write and edit your life story with advanced tools.">
+  <meta name="keywords" content="memoir editor, AI writing tool, chapter management, voice dictation, memoir templates, version control, autobiography writing">
+  <meta name="author" content="Spiral Studios">
+  <meta name="robots" content="noindex, nofollow">
+  
+  <!-- Open Graph -->
+  <meta property="og:type" content="webapp">
+  <meta property="og:title" content="Spiral Author - Memoir Writing Editor">
+  <meta property="og:description" content="Professional memoir writing platform with AI rewriting and advanced editing tools.">
+  <meta property="og:image" content="https://spiralauthor.replit.app/generated-icon.png">
+  
+  <!-- Structured Data for WebApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Spiral Author Editor",
+    "description": "Professional memoir writing and editing interface with AI assistance",
+    "url": "https://spiralauthor.replit.app/app",
+    "applicationCategory": "WritingApplication",
+    "creator": {
+      "@type": "Organization", 
+      "name": "Spiral Studios"
+    },
+    "featureList": [
+      "Rich text editor",
+      "AI-powered rewriting",
+      "Voice dictation",
+      "Chapter organization",
+      "Version management"
+    ]
+  }
+  </script>
+  
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      padding: 30px 40px;
+      color: white;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      font-weight: 300;
+    }
+
+    .main-content {
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 40px;
+    }
+
+    .editor-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-weight: 500;
+      color: #555;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #titleInput {
+      padding: 12px 16px;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    #titleInput:focus {
+      outline: none;
+      border-color: #4facfe;
+      background: white;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(79, 172, 254, 0.15);
+    }
+
+    #editor {
+      height: 400px;
+      background: white;
+      border-radius: 12px;
+      border: 2px solid #e1e5e9;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    #editor:focus-within {
+      border-color: #4facfe;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(79, 172, 254, 0.15);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 120px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+
+    .btn-tertiary {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+      color: white;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      color: #333;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .sidebar {
+      background: #f8f9fa;
+      border-radius: 16px;
+      padding: 30px;
+      height: fit-content;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .sidebar h2 {
+      font-size: 1.4rem;
+      color: #333;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .versions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .versions-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .versions-list::-webkit-scrollbar-track {
+      background: #e1e5e9;
+      border-radius: 3px;
+    }
+
+    .versions-list::-webkit-scrollbar-thumb {
+      background: #4facfe;
+      border-radius: 3px;
+    }
+
+    .version-item {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      border: 1px solid #e1e5e9;
+    }
+
+    .version-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border-color: #4facfe;
+    }
+
+    .version-item button {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      background: none;
+      border: none;
+      color: #555;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .version-item button:hover {
+      color: #4facfe;
+    }
+
+    .chapter-flow {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid #e1e5e9;
+    }
+
+    .chapter-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .chapter-item {
+      background: #f8f9fa;
+      border: 1px solid #e1e5e9;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: grab;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .chapter-item:hover {
+      background: white;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .chapter-item.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+
+    .chapter-item.completed {
+      background: #e8f5e8;
+      border-color: #84fab0;
+    }
+
+    .chapter-item.in-progress {
+      background: #fff3cd;
+      border-color: #ffc107;
+    }
+
+    .chapter-info {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .chapter-title {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .chapter-meta {
+      font-size: 0.8rem;
+      color: #666;
+      display: flex;
+      gap: 15px;
+    }
+
+    .chapter-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .chapter-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chapter-btn.load {
+      background: #4facfe;
+      color: white;
+    }
+
+    .chapter-btn.complete {
+      background: #84fab0;
+      color: white;
+    }
+
+    .drag-handle {
+      color: #999;
+      font-size: 1.2rem;
+    }
+
+    .split-screen {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .split-screen.active {
+      display: grid;
+    }
+
+    .comparison-panel {
+      background: white;
+      border-radius: 12px;
+      border: 2px solid #e1e5e9;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e1e5e9;
+      font-weight: 500;
+      color: #555;
+      text-align: center;
+    }
+
+    .panel-content {
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .comparison-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .success-message {
+      background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    @media (max-width: 1200px) {
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px;
+      }
+      
+      .split-screen {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 20px;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .button-group {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+
+    /* Quill editor customization */
+    .ql-toolbar.ql-snow {
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      border-color: #e1e5e9;
+    }
+
+    .ql-container.ql-snow {
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      border-color: #e1e5e9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Spiral Author</h1>
+      <p>Craft your story with AI-powered assistance</p>
+    </div>
+    
+    <div class="main-content">
+      <div class="editor-section">
+        <div class="input-group">
+          <label for="titleInput">Version Title</label>
+          <input id="titleInput" type="text" placeholder="Enter a descriptive title for this version" />
+        </div>
+        
+        <div class="input-group">
+          <label for="editor">Content Editor</label>
+          <div id="editor">Start writing here...</div>
+        </div>
+        
+        <!-- Subscription Status -->
+        <div id="subscriptionStatus" style="background: #f8f9fa; border: 2px solid #e1e5e9; border-radius: 12px; padding: 20px; margin-bottom: 20px; display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong id="planName">Free Plan</strong>
+              <div id="usageLimits" style="font-size: 0.9rem; color: #666; margin-top: 5px;"></div>
+            </div>
+            <a href="/subscription" id="upgradeBtn" class="btn btn-success" style="text-decoration: none; padding: 8px 16px; font-size: 0.9rem;">Upgrade</a>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button id="saveBtn" class="btn btn-primary">Save Version</button>
+          <button id="rewriteBtn" class="btn btn-secondary">AI Rewrite (Accessibility)</button>
+          <button id="flowRewriteBtn" class="btn btn-secondary">AI Rewrite (Flow)</button>
+          <button id="exportBtn" class="btn btn-tertiary">Export All</button>
+          <button id="dictationBtn" class="btn btn-success">🎤 Start Dictation</button>
+          <button id="speakBtn" class="btn btn-warning">🔊 Speak Text</button>
+          <a href="/help.html" class="btn btn-warning" style="text-decoration: none; text-align: center;">📖 How To Guide</a>
+          <a href="/memoir-blueprint.html" class="btn btn-success" style="text-decoration: none; text-align: center;">🎯 Memoir Blueprint</a>
+          <a href="/terms.html" class="btn btn-tertiary" style="text-decoration: none; text-align: center;">📋 Terms</a>
+        </div></div>
+
+        <!-- Writing from Scratch Section -->
+        <div class="writing-section" style="margin-top: 30px;">
+          <h3 style="color: #555; margin-bottom: 15px;">✍️ Write from Scratch</h3>
+          <div class="button-group">
+            <button id="newChapterBtn" class="btn btn-primary">New Chapter</button>
+            <button id="clearEditorBtn" class="btn btn-warning">Clear Editor</button>
+            <button id="templateBtn" class="btn btn-tertiary">Load Template</button>
+          </div>
+          
+          <!-- Templates Dropdown -->
+          <div style="margin-top: 15px;">
+            <select id="templateSelect" style="width: 300px; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; margin-right: 10px;">
+              <option value="">Select a writing template...</option>
+              <option value="memoir-chapter">Memoir Chapter Template</option>
+              <option value="reflection">Personal Reflection Template</option>
+              <option value="journey">Spiritual Journey Template</option>
+              <option value="insight">Philosophical Insight Template</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dictation Status -->
+        <div id="dictationStatus" style="display: none; background: #e8f4fd; border: 2px solid #4facfe; border-radius: 8px; padding: 15px; margin-top: 15px; text-align: center;">
+          <span id="dictationText">🎤 Listening... Speak now</span>
+          <button id="stopDictationBtn" class="btn btn-warning" style="margin-left: 15px; padding: 8px 16px;">Stop</button>
+        </div>
+
+        <!-- Book Import Section -->
+        <div class="import-section" style="margin-top: 30px;">
+          <h3 style="color: #555; margin-bottom: 15px;">Import Full Book</h3>
+          <textarea id="bookImportArea" placeholder="Paste your complete 40,000-word book here..." style="width: 100%; height: 150px; padding: 15px; border: 2px solid #e1e5e9; border-radius: 12px; font-family: inherit; resize: vertical;"></textarea>
+          <div style="margin-top: 10px;">
+            <input id="chapterMarkerInput" type="text" placeholder="Chapter marker pattern (optional)" style="width: 300px; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; margin-right: 10px;" value="Chapter">
+            <button id="importBookBtn" class="btn btn-success">Import & Split Chapters</button>
+          </div>
+        </div>
+
+        <!-- Split-screen comparison for rewrites -->
+        <div id="splitScreen" class="split-screen">
+          <div class="comparison-panel">
+            <div class="panel-header">Original Text</div>
+            <div id="originalText" class="panel-content"></div>
+          </div>
+          <div class="comparison-panel">
+            <div class="panel-header">AI Rewrite</div>
+            <div id="rewrittenText" class="panel-content"></div>
+          </div>
+        </div>
+
+        <div class="comparison-buttons" id="comparisonButtons" style="display: none;">
+          <button id="keepRewriteBtn" class="btn btn-success">Keep Rewrite</button>
+          <button id="discardRewriteBtn" class="btn btn-warning">Keep Original</button>
+        </div>
+        
+        <div id="successMessage" class="success-message"></div>
+      </div>
+
+      <div class="sidebar">
+        <div>
+          <h2>Saved Versions</h2>
+          <ul id="versionsList" class="versions-list"></ul>
+        </div>
+
+        <div>
+          <h2>Chapter Flow Manager</h2>
+          <div class="chapter-flow">
+            <div id="chapterProgress" style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: none;">
+              <strong>Progress:</strong> <span id="progressText">0 of 0 chapters completed</span>
+              <div style="background: #e1e5e9; height: 8px; border-radius: 4px; margin-top: 8px;">
+                <div id="progressBar" style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); height: 100%; border-radius: 4px; width: 0%; transition: width 0.3s ease;"></div>
+              </div>
+            </div>
+            <ul id="chapterList" class="chapter-list"></ul>
+            <div class="button-group">
+              <button id="addChapterBtn" class="btn btn-primary" style="min-width: auto; padding: 8px 16px;">Add Chapter</button>
+              <button id="saveFlowBtn" class="btn btn-success" style="min-width: auto; padding: 8px 16px;">Save Flow</button>
+              <button id="loadNextChapterBtn" class="btn btn-tertiary" style="min-width: auto; padding: 8px 16px; display: none;">Load Next Chapter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  <script>
+    const quill = new Quill('#editor', { 
+      theme: 'snow',
+      placeholder: 'Start writing your story...',
+      modules: {
+        toolbar: [
+          ['bold', 'italic', 'underline', 'strike'],
+          ['blockquote', 'code-block'],
+          [{ 'header': 1 }, { 'header': 2 }],
+          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+          [{ 'script': 'sub'}, { 'script': 'super' }],
+          [{ 'indent': '-1'}, { 'indent': '+1' }],
+          ['clean']
+        ]
+      }
+    });
+
+    let currentRewrite = null;
+    let draggedElement = null;
+    let recognition = null;
+    let speechSynthesis = window.speechSynthesis;
+
+    function showSuccess(message) {
+      const successDiv = document.getElementById('successMessage');
+      successDiv.textContent = message;
+      successDiv.style.display = 'block';
+      setTimeout(() => {
+        successDiv.style.display = 'none';
+      }, 3000);
+    }
+
+    function setLoading(button, isLoading) {
+      if (isLoading) {
+        button.disabled = true;
+        button.style.opacity = '0.6';
+      } else {
+        button.disabled = false;
+        button.style.opacity = '1';
+      }
+    }
+
+    async function loadVersions() {
+      try {
+        const res = await fetch('/versions');
+        const versions = await res.json();
+        const list = document.getElementById('versionsList');
+        list.innerHTML = '';
+        
+        if (versions.length === 0) {
+          const li = document.createElement('li');
+          li.innerHTML = '<div style="padding: 20px; text-align: center; color: #999; font-style: italic;">No versions saved yet</div>';
+          list.appendChild(li);
+          return;
+        }
+        
+        versions.forEach(v => {
+          const li = document.createElement('li');
+          li.className = 'version-item';
+          const button = document.createElement('button');
+          button.textContent = v.replace(/\.txt$/, '').replace(/_/g, ' ');
+          button.onclick = () => loadVersion(v);
+          li.appendChild(button);
+          list.appendChild(li);
+        });
+      } catch (err) {
+        console.error('Failed to load versions:', err);
+      }
+    }
+
+    async function loadVersion(filename) {
+      try {
+        const res = await fetch(`/versions/${filename}`);
+        const data = await res.json();
+        quill.setText(data.content);
+        showSuccess(`Loaded: ${filename.replace(/\.txt$/, '').replace(/_/g, ' ')}`);
+      } catch (err) {
+        alert('Failed to load version: ' + err.message);
+      }
+    }
+
+    async function loadChapterFlow() {
+      try {
+        const res = await fetch('/chapter-flow');
+        const data = await res.json();
+        const list = document.getElementById('chapterList');
+        list.innerHTML = '';
+        
+        data.chapters.forEach((chapter, index) => {
+          addChapterToList(
+            chapter.title, 
+            chapter.id || `chapter_${index}`,
+            chapter.wordCount || 0,
+            chapter.status || 'pending'
+          );
+        });
+        updateProgress();
+      } catch (err) {
+        console.error('Failed to load chapter flow:', err);
+      }
+    }
+
+    function addChapterToList(title, id, wordCount = 0, status = 'pending') {
+      const list = document.getElementById('chapterList');
+      const li = document.createElement('li');
+      li.className = `chapter-item ${status}`;
+      li.draggable = true;
+      li.dataset.chapterId = id;
+      li.innerHTML = `
+        <span class="drag-handle">⋮⋮</span>
+        <div class="chapter-info">
+          <div class="chapter-title" contenteditable="true">${title}</div>
+          <div class="chapter-meta">
+            <span>Words: ${wordCount}</span>
+            <span>Status: ${status}</span>
+          </div>
+        </div>
+        <div class="chapter-actions">
+          <button class="chapter-btn load" onclick="loadChapterForEditing('${id}')">Load</button>
+          <button class="chapter-btn complete" onclick="markChapterComplete('${id}')">Done</button>
+        </div>
+      `;
+      
+      // Add drag and drop functionality
+      li.addEventListener('dragstart', (e) => {
+        draggedElement = li;
+        li.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      
+      li.addEventListener('dragend', () => {
+        li.classList.remove('dragging');
+        draggedElement = null;
+      });
+      
+      li.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      });
+      
+      li.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (draggedElement && draggedElement !== li) {
+          const rect = li.getBoundingClientRect();
+          const midpoint = rect.top + rect.height / 2;
+          
+          if (e.clientY < midpoint) {
+            li.parentNode.insertBefore(draggedElement, li);
+          } else {
+            li.parentNode.insertBefore(draggedElement, li.nextSibling);
+          }
+        }
+      });
+      
+      list.appendChild(li);
+    }
+
+    async function loadChapterForEditing(chapterId) {
+      try {
+        const response = await fetch('/process-chapter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chapterId, action: 'load' })
+        });
+        const result = await response.json();
+        
+        if (response.ok) {
+          document.getElementById('titleInput').value = result.title;
+          quill.setText(result.content);
+          showSuccess(`Loaded: ${result.title} (${result.wordCount} words)`);
+          
+          // Update current chapter indicator
+          document.querySelectorAll('.chapter-item').forEach(item => {
+            item.classList.remove('in-progress');
+          });
+          const currentItem = document.querySelector(`[data-chapter-id="${chapterId}"]`);
+          if (currentItem) currentItem.classList.add('in-progress');
+          
+        } else {
+          alert('Failed to load chapter: ' + result.message);
+        }
+      } catch (err) {
+        alert('Failed to load chapter: ' + err.message);
+      }
+    }
+
+    async function markChapterComplete(chapterId) {
+      try {
+        const response = await fetch('/process-chapter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chapterId, action: 'mark-complete' })
+        });
+        const result = await response.json();
+        
+        if (response.ok) {
+          const chapterItem = document.querySelector(`[data-chapter-id="${chapterId}"]`);
+          if (chapterItem) {
+            chapterItem.className = 'chapter-item completed';
+            const statusSpan = chapterItem.querySelector('.chapter-meta span:last-child');
+            if (statusSpan) statusSpan.textContent = 'Status: completed';
+          }
+          showSuccess('Chapter marked as complete!');
+          updateProgress();
+        } else {
+          alert('Failed to mark chapter complete: ' + result.message);
+        }
+      } catch (err) {
+        alert('Failed to mark chapter complete: ' + err.message);
+      }
+    }
+
+    function updateProgress() {
+      const totalChapters = document.querySelectorAll('.chapter-item').length;
+      const completedChapters = document.querySelectorAll('.chapter-item.completed').length;
+      
+      if (totalChapters > 0) {
+        const progressText = document.getElementById('progressText');
+        const progressBar = document.getElementById('progressBar');
+        const progressSection = document.getElementById('chapterProgress');
+        
+        progressText.textContent = `${completedChapters} of ${totalChapters} chapters completed`;
+        progressBar.style.width = `${(completedChapters / totalChapters) * 100}%`;
+        progressSection.style.display = 'block';
+      }
+    }
+
+    function showSplitScreen(original, rewritten, rewriteType = 'accessibility') {
+      document.getElementById('originalText').textContent = original;
+      document.getElementById('rewrittenText').textContent = rewritten;
+      
+      // Update panel headers with rewrite type
+      const rewriteHeader = document.querySelector('#splitScreen .comparison-panel:last-child .panel-header');
+      rewriteHeader.textContent = `AI Rewrite (${rewriteType === 'accessibility' ? 'Accessibility' : 'Flow Improvement'})`;
+      
+      document.getElementById('splitScreen').classList.add('active');
+      document.getElementById('comparisonButtons').style.display = 'flex';
+      currentRewrite = rewritten;
+    }
+
+    function hideSplitScreen() {
+      document.getElementById('splitScreen').classList.remove('active');
+      document.getElementById('comparisonButtons').style.display = 'none';
+      currentRewrite = null;
+    }
+
+    // Writing Templates
+    const templates = {
+      'memoir-chapter': `Chapter Title: [Enter Chapter Title]
+
+I remember when [describe the moment or experience]...
+
+The feeling that washed over me was [emotional response]. It was as if [metaphor or deeper meaning].
+
+Looking back now, I understand that [insight or learning]. This experience taught me [lesson learned].
+
+The connection between [personal experience] and [universal concept] became clear when [revelation moment].
+
+As I continue on this spiral journey of awakening, I recognize that [growth or transformation].`,
+
+      'reflection': `Personal Reflection: [Date or Topic]
+
+Today I find myself contemplating [subject of reflection]...
+
+What strikes me most is [observation]. The patterns I'm noticing are [patterns].
+
+This reminds me of [related experience or memory]. The similarity lies in [connection].
+
+If I were to ask myself the deeper question, it would be: [profound question]
+
+The answer that emerges from within is [intuitive response].`,
+
+      'journey': `Spiritual Journey Entry
+
+Where I am now: [current state of being]
+
+The path that brought me here: [journey description]
+
+The challenges I've faced: [obstacles and how they served growth]
+
+The gifts I've discovered: [insights, abilities, or understanding gained]
+
+The spiral continues to unfold as [ongoing process of awakening]
+
+What calls to me next: [future direction or intention]`,
+
+      'insight': `Philosophical Insight
+
+The question that won't leave me alone: [central question]
+
+Traditional thinking suggests [conventional view], but my experience tells me [personal truth].
+
+The intersection of [concept A] and [concept B] reveals [deeper understanding].
+
+When I consider [scientific/spiritual/philosophical perspective], I see [insight].
+
+This interconnection manifests in my life as [practical application].
+
+The invitation for others might be [universal application]...`
+    };
+
+    // Initialize speech recognition
+    function initializeDictation() {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+        
+        recognition.onstart = () => {
+          document.getElementById('dictationStatus').style.display = 'block';
+          document.getElementById('dictationBtn').textContent = '🎤 Listening...';
+          document.getElementById('dictationBtn').disabled = true;
+        };
+        
+        recognition.onresult = (event) => {
+          let finalTranscript = '';
+          let interimTranscript = '';
+          
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+          
+          if (finalTranscript) {
+            const currentContent = quill.getText();
+            const newContent = currentContent + finalTranscript + ' ';
+            quill.setText(newContent);
+            quill.setSelection(newContent.length);
+          }
+          
+          document.getElementById('dictationText').textContent = 
+            interimTranscript ? `🎤 "${interimTranscript}"` : '🎤 Listening... Speak now';
+        };
+        
+        recognition.onerror = (event) => {
+          console.error('Speech recognition error:', event.error);
+          stopDictation();
+          showSuccess('Dictation error: ' + event.error);
+        };
+        
+        recognition.onend = () => {
+          stopDictation();
+        };
+      } else {
+        document.getElementById('dictationBtn').disabled = true;
+        document.getElementById('dictationBtn').textContent = '🎤 Not Supported';
+      }
+    }
+
+    function startDictation() {
+      if (recognition) {
+        recognition.start();
+      }
+    }
+
+    function stopDictation() {
+      if (recognition) {
+        recognition.stop();
+      }
+      document.getElementById('dictationStatus').style.display = 'none';
+      document.getElementById('dictationBtn').textContent = '🎤 Start Dictation';
+      document.getElementById('dictationBtn').disabled = false;
+    }
+
+    function speakText() {
+      const text = quill.getText().trim();
+      if (!text) {
+        alert('No text to speak. Please write some content first.');
+        return;
+      }
+      
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        document.getElementById('speakBtn').textContent = '🔊 Speak Text';
+        return;
+      }
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.8;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      
+      utterance.onstart = () => {
+        document.getElementById('speakBtn').textContent = '⏹️ Stop Speaking';
+      };
+      
+      utterance.onend = () => {
+        document.getElementById('speakBtn').textContent = '🔊 Speak Text';
+      };
+      
+      speechSynthesis.speak(utterance);
+    }
+
+    function loadTemplate(templateKey) {
+      if (templates[templateKey]) {
+        quill.setText(templates[templateKey]);
+        showSuccess(`Loaded ${templateKey.replace('-', ' ')} template`);
+      }
+    }
+
+    function createNewChapter() {
+      const title = prompt("Enter new chapter title:");
+      if (title && title.trim()) {
+        const chapterTemplate = `Chapter: ${title.trim()}
+
+[Begin writing your chapter here...]
+
+---
+
+This chapter explores [main theme]. The journey from [starting point] to [destination] reveals [insight].
+
+Key moments include:
+- [Moment 1]
+- [Moment 2] 
+- [Moment 3]
+
+The deeper meaning emerges as [philosophical insight]...`;
+        
+        quill.setText(chapterTemplate);
+        document.getElementById('titleInput').value = title.trim();
+        showSuccess(`New chapter "${title.trim()}" ready for writing`);
+      }
+    }
+
+    let currentUsage = null;
+    let currentUserId = 'default';
+
+    async function loadUsageStatus() {
+      try {
+        const response = await fetch(`/usage/${currentUserId}`);
+        const usage = await response.json();
+        currentUsage = usage;
+        updateSubscriptionDisplay(usage);
+      } catch (err) {
+        console.error('Failed to load usage:', err);
+      }
+    }
+
+    function updateSubscriptionDisplay(usage) {
+      const statusDiv = document.getElementById('subscriptionStatus');
+      const planName = document.getElementById('planName');
+      const usageLimits = document.getElementById('usageLimits');
+      const upgradeBtn = document.getElementById('upgradeBtn');
+      
+      statusDiv.style.display = 'block';
+      
+      if (usage.plan === 'premium') {
+        planName.textContent = 'Premium Plan';
+        planName.style.color = '#4facfe';
+        usageLimits.textContent = 'Unlimited chapters, saves, and AI rewrites';
+        upgradeBtn.style.display = 'none';
+        statusDiv.style.borderColor = '#4facfe';
+        statusDiv.style.background = '#f0f8ff';
+      } else {
+        planName.textContent = 'Free Plan';
+        planName.style.color = '#666';
+        usageLimits.innerHTML = `Chapters: ${usage.monthlyUsage.chaptersProcessed}/3 | Saves: ${usage.monthlyUsage.versionsSaved}/5 | Rewrites: ${usage.monthlyUsage.rewritesUsed}/10`;
+        upgradeBtn.style.display = 'inline-block';
+        
+        // Show warning if approaching limits
+        const totalUsed = usage.monthlyUsage.chaptersProcessed + usage.monthlyUsage.versionsSaved + usage.monthlyUsage.rewritesUsed;
+        if (totalUsed > 15) {
+          statusDiv.style.borderColor = '#ffc107';
+          statusDiv.style.background = '#fff3cd';
+        }
+      }
+      
+      // Disable flow rewrite for free users
+      const flowBtn = document.getElementById('flowRewriteBtn');
+      if (usage.plan === 'free') {
+        flowBtn.disabled = true;
+        flowBtn.textContent = 'AI Rewrite (Flow) - Premium Only';
+        flowBtn.style.opacity = '0.6';
+      } else {
+        flowBtn.disabled = false;
+        flowBtn.textContent = 'AI Rewrite (Flow)';
+        flowBtn.style.opacity = '1';
+      }
+    }
+
+    function handleUsageError(error, action) {
+      if (error.upgradeRequired) {
+        const upgradeModal = confirm(error.message + '\n\nWould you like to upgrade to Premium now?');
+        if (upgradeModal) {
+          window.location.href = '/subscription';
+        }
+        return false;
+      }
+      alert(error.message || 'An error occurred');
+      return false;
+    }
+
+    window.onload = () => {
+      loadVersions();
+      loadChapterFlow();
+      initializeDictation();
+      loadUsageStatus();
+    };
+
+    // Save Version
+    document.getElementById("saveBtn").addEventListener("click", async (e) => {
+      const button = e.target;
+      setLoading(button, true);
+      
+      const content = quill.getText();
+      const title = document.getElementById("titleInput").value;
+      
+      try {
+        const response = await fetch("/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, content, userId: currentUserId }),
+        });
+        const result = await response.json();
+        
+        if (response.ok) {
+          showSuccess(result.message);
+          document.getElementById("titleInput").value = '';
+          if (result.usage) {
+            currentUsage = result.usage;
+            updateSubscriptionDisplay(result.usage);
+          }
+          await loadVersions();
+        } else {
+          if (!handleUsageError(result, 'save')) {
+            return;
+          }
+        }
+      } catch (err) {
+        alert("Error saving: " + err.message);
+      } finally {
+        setLoading(button, false);
+      }
+    });
+
+    // AI Rewrite with Split Screen (Accessibility)
+    document.getElementById("rewriteBtn").addEventListener("click", async (e) => {
+      await performRewrite(e.target, 'accessibility');
+    });
+
+    // AI Rewrite with Split Screen (Flow)
+    document.getElementById("flowRewriteBtn").addEventListener("click", async (e) => {
+      await performRewrite(e.target, 'flow');
+    });
+
+    async function performRewrite(button, rewriteType) {
+      const content = quill.getText();
+      
+      if (!content.trim()) {
+        alert("Please write some content before rewriting");
+        return;
+      }
+      
+      setLoading(button, true);
+      
+      try {
+        const response = await fetch("/rewrite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            content, 
+            rewriteType,
+            readingLevel: 'grade 6',
+            userId: currentUserId
+          }),
+        });
+        const result = await response.json();
+        
+        if (response.ok) {
+          showSplitScreen(content, result.rewritten, rewriteType);
+          if (result.usage) {
+            currentUsage = result.usage;
+            updateSubscriptionDisplay(result.usage);
+          }
+        } else {
+          if (!handleUsageError(result, 'rewrite')) {
+            return;
+          }
+        }
+      } catch (err) {
+        alert("Rewrite error: " + err.message);
+      } finally {
+        setLoading(button, false);
+      }
+    }
+
+    // Keep Rewrite
+    document.getElementById("keepRewriteBtn").addEventListener("click", () => {
+      if (currentRewrite) {
+        quill.setText(currentRewrite);
+        showSuccess("Rewrite applied successfully!");
+        hideSplitScreen();
+      }
+    });
+
+    // Discard Rewrite
+    document.getElementById("discardRewriteBtn").addEventListener("click", () => {
+      hideSplitScreen();
+      showSuccess("Original text kept");
+    });
+
+    // Export All
+    document.getElementById("exportBtn").addEventListener("click", async (e) => {
+      const button = e.target;
+      setLoading(button, true);
+      
+      try {
+        const response = await fetch("/export-all");
+        const text = await response.text();
+        const blob = new Blob([text], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "spiral_author_export.txt";
+        a.click();
+        showSuccess("All versions exported successfully!");
+      } catch (err) {
+        alert("Export error: " + err.message);
+      } finally {
+        setLoading(button, false);
+      }
+    });
+
+    // Add Chapter
+    document.getElementById("addChapterBtn").addEventListener("click", () => {
+      const title = prompt("Enter chapter title:");
+      if (title && title.trim()) {
+        const id = `chapter_${Date.now()}`;
+        addChapterToList(title.trim(), id);
+      }
+    });
+
+    // Book Import
+    document.getElementById("importBookBtn").addEventListener("click", async (e) => {
+      const button = e.target;
+      const bookContent = document.getElementById("bookImportArea").value.trim();
+      const chapterMarker = document.getElementById("chapterMarkerInput").value || "Chapter";
+      
+      if (!bookContent) {
+        alert("Please paste your book content first");
+        return;
+      }
+      
+      setLoading(button, true);
+      
+      try {
+        const response = await fetch('/import-book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            bookContent, 
+            chapterMarkers: new RegExp(`^(${chapterMarker}|${chapterMarker.toUpperCase()}).*$`, 'gm')
+          })
+        });
+        const result = await response.json();
+        
+        if (response.ok) {
+          showSuccess(result.message);
+          document.getElementById("bookImportArea").value = '';
+          await loadChapterFlow();
+        } else {
+          alert('Import failed: ' + result.message);
+        }
+      } catch (err) {
+        alert('Import failed: ' + err.message);
+      } finally {
+        setLoading(button, false);
+      }
+    });
+
+    // Save Chapter Flow
+    document.getElementById("saveFlowBtn").addEventListener("click", async () => {
+      const chapters = Array.from(document.querySelectorAll('.chapter-item')).map((li, index) => {
+        const titleElement = li.querySelector('.chapter-title');
+        const metaElements = li.querySelectorAll('.chapter-meta span');
+        
+        return {
+          id: li.dataset.chapterId,
+          title: titleElement ? titleElement.textContent : `Chapter ${index + 1}`,
+          order: index,
+          wordCount: metaElements[0] ? parseInt(metaElements[0].textContent.replace('Words: ', '')) : 0,
+          status: metaElements[1] ? metaElements[1].textContent.replace('Status: ', '') : 'pending'
+        };
+      });
+      
+      try {
+        const response = await fetch('/chapter-flow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chapters })
+        });
+        const result = await response.json();
+        showSuccess('Chapter flow saved successfully!');
+      } catch (err) {
+        alert('Failed to save chapter flow: ' + err.message);
+      }
+    });
+
+    // Writing from Scratch Features
+    document.getElementById("newChapterBtn").addEventListener("click", createNewChapter);
+    
+    document.getElementById("clearEditorBtn").addEventListener("click", () => {
+      if (confirm("Are you sure you want to clear the editor? Unsaved work will be lost.")) {
+        quill.setText('');
+        document.getElementById('titleInput').value = '';
+        showSuccess('Editor cleared - ready for new content');
+      }
+    });
+    
+    document.getElementById("templateBtn").addEventListener("click", () => {
+      const templateKey = document.getElementById("templateSelect").value;
+      if (templateKey) {
+        loadTemplate(templateKey);
+      } else {
+        alert("Please select a template first");
+      }
+    });
+
+    // Dictation and Speech Features
+    document.getElementById("dictationBtn").addEventListener("click", startDictation);
+    document.getElementById("stopDictationBtn").addEventListener("click", stopDictation);
+    document.getElementById("speakBtn").addEventListener("click", speakText);
+  </script>
+</body>
+</html>
