@@ -1,0 +1,319 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertVersionSchema, insertChapterSchema } from "@shared/schema";
+import OpenAI from "openai";
+
+const openai = new OpenAI({ 
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key" 
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  const DEFAULT_USER_ID = "default";
+
+  // Get user usage
+  app.get("/api/usage/:userId?", async (req, res) => {
+    try {
+      const userId = req.params.userId || DEFAULT_USER_ID;
+      const usage = await storage.getUsage(userId);
+      const user = await storage.getUser(userId);
+      
+      if (!usage || !user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({
+        plan: user.plan,
+        monthlyUsage: {
+          rewritesUsed: usage.rewritesUsed,
+          versionsSaved: usage.versionsSaved
+        },
+        limits: {
+          maxRewrites: user.plan === "premium" ? 100 : 10,
+          maxVersions: user.plan === "premium" ? 50 : 5
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get usage" });
+    }
+  });
+
+  // Get all versions
+  app.get("/api/versions", async (req, res) => {
+    try {
+      const versions = await storage.getVersions(DEFAULT_USER_ID);
+      res.json(versions.map(v => ({
+        id: v.id,
+        filename: v.filename,
+        title: v.title,
+        createdAt: v.createdAt
+      })));
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load versions" });
+    }
+  });
+
+  // Get specific version content
+  app.get("/api/versions/:id", async (req, res) => {
+    try {
+      const version = await storage.getVersion(req.params.id);
+      if (!version) {
+        return res.status(404).json({ message: "Version not found" });
+      }
+      res.json(version);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load version" });
+    }
+  });
+
+  // Save new version
+  app.post("/api/versions", async (req, res) => {
+    try {
+      const { title, content } = req.body;
+      
+      if (!title || !content) {
+        return res.status(400).json({ message: "Title and content are required" });
+      }
+
+      const usage = await storage.getUsage(DEFAULT_USER_ID);
+      const user = await storage.getUser(DEFAULT_USER_ID);
+      
+      if (!usage || !user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const maxVersions = user.plan === "premium" ? 50 : 5;
+      if ((usage.versionsSaved || 0) >= maxVersions) {
+        return res.status(403).json({ 
+          message: `Version limit reached (${maxVersions}). Upgrade your plan to save more versions.`,
+          upgradeRequired: true 
+        });
+      }
+
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const filename = `v${String((usage.versionsSaved || 0) + 1).padStart(3, '0')}_${title.toLowerCase().replace(/\s+/g, '_')}_${timestamp}.txt`;
+
+      const versionData = {
+        userId: DEFAULT_USER_ID,
+        title,
+        content,
+        filename
+      };
+
+      const version = await storage.createVersion(versionData);
+      await storage.updateUsage(DEFAULT_USER_ID, { versionsSaved: (usage.versionsSaved || 0) + 1 });
+
+      res.json({ 
+        message: `Version "${title}" saved successfully!`,
+        version 
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to save version" });
+    }
+  });
+
+  // Delete version
+  app.delete("/api/versions/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteVersion(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Version not found" });
+      }
+      res.json({ message: "Version deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete version" });
+    }
+  });
+
+  // AI Rewrite
+  app.post("/api/rewrite", async (req, res) => {
+    try {
+      const { content, rewriteType } = req.body;
+      
+      if (!content) {
+        return res.status(400).json({ message: "Content is required" });
+      }
+
+      const usage = await storage.getUsage(DEFAULT_USER_ID);
+      const user = await storage.getUser(DEFAULT_USER_ID);
+      
+      if (!usage || !user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const maxRewrites = user.plan === "premium" ? 100 : 10;
+      if ((usage.rewritesUsed || 0) >= maxRewrites) {
+        return res.status(403).json({ 
+          message: `Rewrite limit reached (${maxRewrites}). Upgrade your plan for more rewrites.`,
+          upgradeRequired: true 
+        });
+      }
+
+      let prompt = "";
+      if (rewriteType === "accessibility") {
+        prompt = `Please rewrite the following text to be more accessible, clear, and easy to read at a 5th grade reading level while maintaining the original meaning and emotional tone. Make it more engaging and flowing. Respond with JSON in this format: { "rewritten": "your rewritten text here" }`;
+      } else {
+        prompt = `Please improve the flow and readability of the following text while maintaining its original meaning and emotional depth. Make it more engaging and better structured. Respond with JSON in this format: { "rewritten": "your improved text here" }`;
+      }
+
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          { role: "system", content: prompt },
+          { role: "user", content: content }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      await storage.updateUsage(DEFAULT_USER_ID, { rewritesUsed: (usage.rewritesUsed || 0) + 1 });
+
+      res.json({
+        rewritten: result.rewritten,
+        originalLength: content.length,
+        rewrittenLength: result.rewritten.length
+      });
+    } catch (error) {
+      console.error("Rewrite error:", error);
+      res.status(500).json({ message: "AI rewrite failed. Please try again." });
+    }
+  });
+
+  // Get chapters
+  app.get("/api/chapters", async (req, res) => {
+    try {
+      const chapters = await storage.getChapters(DEFAULT_USER_ID);
+      res.json(chapters);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load chapters" });
+    }
+  });
+
+  // Get specific chapter
+  app.get("/api/chapters/:id", async (req, res) => {
+    try {
+      const chapter = await storage.getChapter(req.params.id);
+      if (!chapter) {
+        return res.status(404).json({ message: "Chapter not found" });
+      }
+      res.json(chapter);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load chapter" });
+    }
+  });
+
+  // Create chapter
+  app.post("/api/chapters", async (req, res) => {
+    try {
+      const chapterData = insertChapterSchema.parse({
+        ...req.body,
+        userId: DEFAULT_USER_ID
+      });
+
+      const chapter = await storage.createChapter(chapterData);
+      res.json(chapter);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create chapter" });
+    }
+  });
+
+  // Update chapter
+  app.patch("/api/chapters/:id", async (req, res) => {
+    try {
+      const chapter = await storage.updateChapter(req.params.id, req.body);
+      if (!chapter) {
+        return res.status(404).json({ message: "Chapter not found" });
+      }
+      res.json(chapter);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update chapter" });
+    }
+  });
+
+  // Import book and split into chapters
+  app.post("/api/import-book", async (req, res) => {
+    try {
+      const { bookContent } = req.body;
+      
+      if (!bookContent) {
+        return res.status(400).json({ message: "Book content is required" });
+      }
+
+      // Split content by chapter markers
+      const chapterMarker = /^(Chapter|CHAPTER)\s*\d+.*$/gm;
+      const sections = bookContent.split(chapterMarker);
+      const chapters = [];
+
+      let chapterIndex = 0;
+      const matches = bookContent.match(chapterMarker) || [];
+      
+      for (let i = 0; i < matches.length && i < sections.length - 1; i++) {
+        const title = matches[i].trim();
+        const content = sections[i + 1]?.trim() || "";
+        
+        if (content) {
+          const chapterData = {
+            userId: DEFAULT_USER_ID,
+            title,
+            content,
+            wordCount: content.split(/\s+/).length,
+            status: "pending" as const,
+            orderIndex: chapterIndex++
+          };
+          
+          const chapter = await storage.createChapter(chapterData);
+          chapters.push(chapter);
+        }
+      }
+
+      res.json({ 
+        message: `Successfully imported ${chapters.length} chapters from your book!`,
+        chapters 
+      });
+    } catch (error) {
+      console.error("Import error:", error);
+      res.status(500).json({ message: "Failed to import book. Please check the format." });
+    }
+  });
+
+  // Export all versions
+  app.get("/api/export", async (req, res) => {
+    try {
+      const versions = await storage.getVersions(DEFAULT_USER_ID);
+      const chapters = await storage.getChapters(DEFAULT_USER_ID);
+      
+      let exportContent = "SPIRAL AUTHOR EXPORT\n";
+      exportContent += "===================\n\n";
+      
+      exportContent += "SAVED VERSIONS:\n";
+      exportContent += "---------------\n\n";
+      
+      for (const version of versions) {
+        exportContent += `${version.title}\n`;
+        exportContent += `Created: ${version.createdAt}\n`;
+        exportContent += "---\n";
+        exportContent += `${version.content}\n\n`;
+      }
+      
+      exportContent += "\nCHAPTERS:\n";
+      exportContent += "---------\n\n";
+      
+      for (const chapter of chapters) {
+        exportContent += `${chapter.title}\n`;
+        exportContent += `Status: ${chapter.status} | Words: ${chapter.wordCount}\n`;
+        exportContent += "---\n";
+        exportContent += `${chapter.content}\n\n`;
+      }
+
+      res.setHeader('Content-Type', 'text/plain');
+      res.setHeader('Content-Disposition', 'attachment; filename="spiral_author_export.txt"');
+      res.send(exportContent);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to export content" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
