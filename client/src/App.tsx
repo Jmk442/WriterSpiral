@@ -4,12 +4,20 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import SpiralAuthor from "@/pages/spiral-author";
+import HowToPage from "@/pages/how-to";
+import InspirationPage from "@/pages/inspiration";
+import SuggestionsPage from "@/pages/suggestions";
+import MindMapPage from "@/pages/mind-map";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={SpiralAuthor} />
+      <Route path="/how-to" component={HowToPage} />
+      <Route path="/inspiration" component={InspirationPage} />
+      <Route path="/suggestions" component={SuggestionsPage} />
+      <Route path="/mind-map" component={MindMapPage} />
       <Route component={NotFound} />
     </Switch>
   );

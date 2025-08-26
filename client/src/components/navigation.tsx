@@ -1,0 +1,174 @@
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Home, 
+  HelpCircle, 
+  Lightbulb, 
+  Wand2, 
+  BookOpen,
+  Target,
+  Network,
+  Brain
+} from "lucide-react";
+
+export function Navigation() {
+  const [location] = useLocation();
+
+  const navItems = [
+    { path: "/", label: "Editor", icon: Home },
+    { path: "/how-to", label: "How-To Guide", icon: HelpCircle },
+    { path: "/inspiration", label: "Inspiration", icon: Lightbulb },
+    { path: "/suggestions", label: "AI Suggestions", icon: Wand2 },
+    { path: "/mind-map", label: "Mind Map", icon: Brain },
+  ];
+
+  return (
+    <Card className="mb-6">
+      <CardContent className="pt-4">
+        <nav className="flex flex-wrap gap-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location === item.path;
+            
+            return (
+              <Link key={item.path} href={item.path}>
+                <Button
+                  variant={isActive ? "default" : "outline"}
+                  className={`flex items-center gap-2 ${
+                    isActive ? "spiral-btn spiral-btn-primary" : ""
+                  }`}
+                  data-testid={`nav-${item.path.replace("/", "") || "home"}`}
+                >
+                  <Icon size={16} />
+                  {item.label}
+                </Button>
+              </Link>
+            );
+          })}
+        </nav>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function AIAssistant({ 
+  isOpen, 
+  onClose, 
+  context = ""
+}: { 
+  isOpen: boolean; 
+  onClose: () => void;
+  context?: string;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <Card className="w-full max-w-2xl max-h-[80vh] overflow-hidden">
+        <CardContent className="p-6">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-xl font-semibold flex items-center gap-2">
+              <Wand2 className="text-blue-500" />
+              AI Writing Assistant
+            </h3>
+            <Button onClick={onClose} variant="outline" size="sm">
+              ✕
+            </Button>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h4 className="font-medium mb-2">Context Analysis</h4>
+              <p className="text-sm text-gray-600">
+                {context ? `Analyzing: "${context.slice(0, 100)}..."` : "No content selected for analysis"}
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Button 
+                className="spiral-btn spiral-btn-secondary justify-start h-auto p-4"
+                data-testid="ai-suggest-plot"
+              >
+                <div className="text-left">
+                  <div className="font-medium">Plot Development</div>
+                  <div className="text-xs opacity-75">Suggest plot directions</div>
+                </div>
+              </Button>
+              <Button 
+                className="spiral-btn spiral-btn-tertiary justify-start h-auto p-4"
+                data-testid="ai-suggest-character"
+              >
+                <div className="text-left">
+                  <div className="font-medium">Character Development</div>
+                  <div className="text-xs opacity-75">Develop character depth</div>
+                </div>
+              </Button>
+              <Button 
+                className="spiral-btn spiral-btn-success justify-start h-auto p-4"
+                data-testid="ai-improve-flow"
+              >
+                <div className="text-left">
+                  <div className="font-medium">Improve Flow</div>
+                  <div className="text-xs opacity-75">Enhance narrative flow</div>
+                </div>
+              </Button>
+              <Button 
+                className="spiral-btn spiral-btn-warning justify-start h-auto p-4"
+                data-testid="ai-check-continuity"
+              >
+                <div className="text-left">
+                  <div className="font-medium">Continuity Check</div>
+                  <div className="text-xs opacity-75">Find inconsistencies</div>
+                </div>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function ReadingLevelChecker({ 
+  content, 
+  onLevelChange 
+}: { 
+  content: string;
+  onLevelChange: (level: string, rewrittenContent: string) => void;
+}) {
+  const levels = [
+    { value: "grade-3", label: "Grade 3", description: "Simple words, short sentences" },
+    { value: "grade-5", label: "Grade 5", description: "Elementary level" },
+    { value: "grade-8", label: "Grade 8", description: "Middle school level" },
+    { value: "grade-12", label: "Grade 12", description: "High school level" },
+    { value: "university", label: "University", description: "Academic level" },
+  ];
+
+  return (
+    <Card className="mt-4">
+      <CardContent className="pt-4">
+        <h3 className="font-semibold mb-4 flex items-center gap-2">
+          <Target className="text-green-500" />
+          Reading Level Analyzer
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+          {levels.map((level) => (
+            <Button
+              key={level.value}
+              onClick={() => onLevelChange(level.value, content)}
+              className="spiral-btn spiral-btn-tertiary h-auto p-3 text-center"
+              data-testid={`reading-level-${level.value}`}
+            >
+              <div>
+                <div className="font-medium">{level.label}</div>
+                <div className="text-xs opacity-75">{level.description}</div>
+              </div>
+            </Button>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

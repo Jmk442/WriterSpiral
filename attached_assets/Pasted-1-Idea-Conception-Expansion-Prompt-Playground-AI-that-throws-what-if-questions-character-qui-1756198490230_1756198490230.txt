@@ -1,0 +1,59 @@
+1. Idea Conception & Expansion
+
+Prompt Playground: AI that throws “what-if” questions, character quirks, alternate settings, etc.
+
+Mind-map View: Visual node map for themes, characters, timelines, and motifs.
+
+Inspiration Capture: Quick voice-to-text snippets you can tag and later sort into projects.
+
+Story Seeds Library: Your own curated pile of sparks (quotes, shapes, sounds, images) you can feed back into the app for fresh connections.
+
+2. Drafting & Flow
+
+Dual-Pane Editor: Your idea — side-by-side original vs. rewrite (like you mentioned). Option to copy chunks across.
+
+Adaptive Outliner: Drag-and-drop chapters/sections to rearrange structure without breaking links.
+
+Timeline View: Helps track continuity (especially if characters age, travel, or change settings).
+
+Distraction-free Mode: Minimalist screen for just pouring words out.
+
+3. Expansion & Refinement
+
+Elastic Reading Level: AI reader that can retell your chapter at grade 4, grade 8, or adult literary level so you see how it plays across audiences.
+
+Tone Dial: Adjust emotional register (lighter, darker, more formal, more conversational).
+
+“Ask the Reader” Mode: AI simulates target audiences (12-year-old, history buff, editor at Penguin) and gives feedback.
+
+Continuity Checker: Flags inconsistencies (name spelled differently, object introduced then forgotten).
+
+4. Editing & Formatting
+
+Track Changes: Highlight additions/deletions in colour (like MS Word’s “Review” but simpler).
+
+Style Coach: Suggests pacing tweaks (e.g. “3 very short sentences here, want to blend them?”).
+
+Grammar/Clarity Lenses: Toggle between grammar focus, readability, rhythm.
+
+Format Templates: Export directly into common publisher formats (Word .docx, ePub, PDF).
+
+5. Publishing Prep
+
+Auto-Synopsis & Blurb Generator: Creates back-cover copy, agent query letters, or one-liner hooks.
+
+Citation & Reference Manager: For nonfiction or memoirs, easy source insertion.
+
+Version Control: Each major draft is auto-saved with date/time, so you can roll back.
+
+Export Paths: Clean formats for Kindle Direct, IngramSpark, or Submittable.
+
+6. Bonus Ideas
+
+AI Narrator: Read your work aloud in different styles (audiobook prep + editing by ear).
+
+Moodboard Integration: Pin in images, songs, or colours for each chapter.
+
+Collaboration Mode: Share certain chapters with beta readers, with in-app feedback threads.
+
+Analytics Dashboard: Word counts per day, pacing, how long chapters run, et
