@@ -14,7 +14,7 @@ Your experience and perspective are invaluable. Whether you have ADHD, dyslexia,
 
 ### How to Access the Platform
 
-1. Visit: [Your Replit App URL will go here]
+1. Visit: [https://6a8a1f15-6c77-4089-b11f-5079f987600f-00-2mwm54cm4mvh.picard.replit.dev/]
 2. You'll see a landing page explaining the features
 3. Click "Start Writing" or "Try Demo" to begin
 4. No registration required for testing!
@@ -97,11 +97,12 @@ Please answer any questions that apply to your experience:
 
 ## How to Send Your Feedback
 
-**Option 1 - Email:** Send your responses to: [Your email address]
+**Option 1 - Email:** Send your responses to: [johntilv4575@gmail.com]
 
 **Option 2 - Voice Message:** If typing is difficult, record a voice message on your phone and email the audio file
 
-**Option 3 - Phone Call:** If you prefer to discuss over the phone: [Your phone number]
+**Option 3 - Phone Call:** If you prefer to discuss over the phone: [0430151231
+]
 
 **Option 4 - Video Call:** We can arrange a brief video call to go through your experience together
 
@@ -113,8 +114,12 @@ Every suggestion, criticism, and idea helps make Spiral Author better for everyo
 
 With gratitude,
 
-[Your name]
-[Your contact information]
+[John Kenneally]
+[Founder – Spiral Author Platform
+Musician | Writer | Advocate for Accessibility & Neurodivergence
+📧 johntilv4575@gmail.com
+
+📞 0430 151 231]
 
 ---
 

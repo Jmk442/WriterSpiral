@@ -4,18 +4,24 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  Accessibility, 
-  Focus, 
-  Mic, 
-  Volume2, 
-  Eye, 
-  Type, 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Accessibility,
+  Focus,
+  Mic,
+  Volume2,
+  Eye,
+  Type,
   Palette,
   Moon,
   Sun,
-  Settings
+  Settings,
 } from "lucide-react";
 
 interface AccessibilitySettings {
@@ -25,20 +31,20 @@ interface AccessibilitySettings {
   readingSpeed: number;
   fontSize: number;
   lineHeight: number;
-  contrast: 'normal' | 'high' | 'dark';
-  colorTheme: 'default' | 'dyslexia' | 'warm' | 'cool';
+  contrast: "normal" | "high" | "dark";
+  colorTheme: "default" | "dyslexia" | "warm" | "cool";
   reducedMotion: boolean;
   autoSave: boolean;
   wordGoals: boolean;
   breakReminders: boolean;
 }
 
-export function AccessibilityPanel({ 
-  isOpen, 
+export function AccessibilityPanel({
+  isOpen,
   onClose,
-  onSettingsChange 
-}: { 
-  isOpen: boolean; 
+  onSettingsChange,
+}: {
+  isOpen: boolean;
   onClose: () => void;
   onSettingsChange: (settings: AccessibilitySettings) => void;
 }) {
@@ -49,19 +55,20 @@ export function AccessibilityPanel({
     readingSpeed: 150,
     fontSize: 16,
     lineHeight: 1.5,
-    contrast: 'normal',
-    colorTheme: 'default',
+    contrast: "normal",
+    colorTheme: "default",
     reducedMotion: false,
-    autoSave: true,
+    autoSave: false,
     wordGoals: false,
-    breakReminders: false
+    breakReminders: false,
   });
 
   // Load settings from localStorage on mount
   useEffect(() => {
-    const savedSettings = localStorage.getItem('spiral-accessibility-settings');
+    const savedSettings = localStorage.getItem("spiralaccessibility-settings"); // your key name
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings);
+      parsed.autoSave = false; // <- hard-disable during beta
       setSettings(parsed);
       onSettingsChange(parsed);
     }
@@ -69,48 +76,62 @@ export function AccessibilityPanel({
 
   // Save settings to localStorage and notify parent
   const updateSetting = (key: keyof AccessibilitySettings, value: any) => {
-    const newSettings = { ...settings, [key]: value };
+    const newSettings = {
+      ...settings,
+      [key]: value,
+    };
+    newSettings.autoSave = false; // <- ignore attempts to enable
     setSettings(newSettings);
-    localStorage.setItem('spiral-accessibility-settings', JSON.stringify(newSettings));
+    localStorage.setItem(
+      "spiralaccessibility-settings",
+      JSON.stringify(newSettings),
+    );
     onSettingsChange(newSettings);
   };
 
   const startVoiceCommands = () => {
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+    if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+      const SpeechRecognition =
+        (window as any).webkitSpeechRecognition ||
+        (window as any).SpeechRecognition;
       const recognition = new SpeechRecognition();
-      
+
       recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = 'en-US';
-      
+      recognition.lang = "en-US";
+
       recognition.onresult = (event: any) => {
-        const command = event.results[event.results.length - 1][0].transcript.toLowerCase();
-        
+        const command =
+          event.results[event.results.length - 1][0].transcript.toLowerCase();
+
         // Voice command processing
-        if (command.includes('save')) {
-          const saveButton = document.querySelector('[data-testid="button-save"]') as HTMLButtonElement;
+        if (command.includes("save")) {
+          const saveButton = document.querySelector(
+            '[data-testid="button-save"]',
+          ) as HTMLButtonElement;
           saveButton?.click();
-        } else if (command.includes('new chapter')) {
+        } else if (command.includes("new chapter")) {
           // Trigger new chapter template
-        } else if (command.includes('read text')) {
+        } else if (command.includes("read text")) {
           // Trigger text-to-speech
-          const text = document.querySelector('[data-testid="editor-content"]')?.textContent;
-          if (text && 'speechSynthesis' in window) {
+          const text = document.querySelector(
+            '[data-testid="editor-content"]',
+          )?.textContent;
+          if (text && "speechSynthesis" in window) {
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.rate = settings.readingSpeed / 200;
             speechSynthesis.speak(utterance);
           }
         }
       };
-      
+
       recognition.start();
-      updateSetting('voiceCommands', true);
+      updateSetting("voiceCommands", true);
     }
   };
 
   const readText = (text: string) => {
-    if ('speechSynthesis' in window) {
+    if ("speechSynthesis" in window) {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = settings.readingSpeed / 200;
       speechSynthesis.speak(utterance);
@@ -144,44 +165,54 @@ export function AccessibilityPanel({
               <Focus className="text-blue-500" size={20} />
               Focus & Concentration (ADHD Support)
             </h3>
-            
+
             <div className="grid grid-cols-1 gap-4">
               <div className="flex items-center justify-between">
-                <Label htmlFor="focus-mode">Focus Mode (Hide distractions)</Label>
+                <Label htmlFor="focus-mode">
+                  Focus Mode (Hide distractions)
+                </Label>
                 <Switch
                   id="focus-mode"
                   checked={settings.focusMode}
-                  onCheckedChange={(checked) => updateSetting('focusMode', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSetting("focusMode", checked)
+                  }
                   data-testid="switch-focus-mode"
                 />
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <Label htmlFor="auto-save">Auto-save every 30 seconds</Label>
                 <Switch
                   id="auto-save"
                   checked={settings.autoSave}
-                  onCheckedChange={(checked) => updateSetting('autoSave', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSetting("autoSave", checked)
+                  }
                   data-testid="switch-auto-save"
                 />
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <Label htmlFor="break-reminders">Break reminders</Label>
                 <Switch
                   id="break-reminders"
                   checked={settings.breakReminders}
-                  onCheckedChange={(checked) => updateSetting('breakReminders', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSetting("breakReminders", checked)
+                  }
                   data-testid="switch-break-reminders"
                 />
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <Label htmlFor="word-goals">Word count goals</Label>
                 <Switch
                   id="word-goals"
                   checked={settings.wordGoals}
-                  onCheckedChange={(checked) => updateSetting('wordGoals', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSetting("wordGoals", checked)
+                  }
                   data-testid="switch-word-goals"
                 />
               </div>
@@ -194,7 +225,7 @@ export function AccessibilityPanel({
               <Mic className="text-green-500" size={20} />
               Voice & Audio Support
             </h3>
-            
+
             <div className="grid grid-cols-1 gap-4">
               <div className="flex items-center justify-between">
                 <Label htmlFor="voice-commands">Voice commands</Label>
@@ -206,34 +237,42 @@ export function AccessibilityPanel({
                       if (checked) {
                         startVoiceCommands();
                       } else {
-                        updateSetting('voiceCommands', false);
+                        updateSetting("voiceCommands", false);
                       }
                     }}
                     data-testid="switch-voice-commands"
                   />
                   {settings.voiceCommands && (
-                    <Button size="sm" onClick={startVoiceCommands} data-testid="button-start-voice">
+                    <Button
+                      size="sm"
+                      onClick={startVoiceCommands}
+                      data-testid="button-start-voice"
+                    >
                       <Mic size={16} />
                     </Button>
                   )}
                 </div>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <Label htmlFor="text-to-speech">Text-to-speech</Label>
                 <Switch
                   id="text-to-speech"
                   checked={settings.textToSpeech}
-                  onCheckedChange={(checked) => updateSetting('textToSpeech', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSetting("textToSpeech", checked)
+                  }
                   data-testid="switch-text-to-speech"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label>Reading speed: {settings.readingSpeed} WPM</Label>
                 <Slider
                   value={[settings.readingSpeed]}
-                  onValueChange={(value) => updateSetting('readingSpeed', value[0])}
+                  onValueChange={(value) =>
+                    updateSetting("readingSpeed", value[0])
+                  }
                   min={100}
                   max={300}
                   step={25}
@@ -243,7 +282,11 @@ export function AccessibilityPanel({
               </div>
 
               <Button
-                onClick={() => readText("This is a sample of how text-to-speech sounds at your selected speed.")}
+                onClick={() =>
+                  readText(
+                    "This is a sample of how text-to-speech sounds at your selected speed.",
+                  )
+                }
                 variant="outline"
                 className="w-full"
                 data-testid="button-test-speech"
@@ -260,13 +303,13 @@ export function AccessibilityPanel({
               <Eye className="text-orange-500" size={20} />
               Visual & Reading Support
             </h3>
-            
+
             <div className="grid grid-cols-1 gap-4">
               <div className="space-y-2">
                 <Label>Font size: {settings.fontSize}px</Label>
                 <Slider
                   value={[settings.fontSize]}
-                  onValueChange={(value) => updateSetting('fontSize', value[0])}
+                  onValueChange={(value) => updateSetting("fontSize", value[0])}
                   min={12}
                   max={24}
                   step={1}
@@ -274,12 +317,14 @@ export function AccessibilityPanel({
                   data-testid="slider-font-size"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label>Line height: {settings.lineHeight}</Label>
                 <Slider
                   value={[settings.lineHeight]}
-                  onValueChange={(value) => updateSetting('lineHeight', value[0])}
+                  onValueChange={(value) =>
+                    updateSetting("lineHeight", value[0])
+                  }
                   min={1.2}
                   max={2.0}
                   step={0.1}
@@ -287,10 +332,13 @@ export function AccessibilityPanel({
                   data-testid="slider-line-height"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="contrast">Contrast theme</Label>
-                <Select value={settings.contrast} onValueChange={(value) => updateSetting('contrast', value)}>
+                <Select
+                  value={settings.contrast}
+                  onValueChange={(value) => updateSetting("contrast", value)}
+                >
                   <SelectTrigger id="contrast" data-testid="select-contrast">
                     <SelectValue />
                   </SelectTrigger>
@@ -301,11 +349,17 @@ export function AccessibilityPanel({
                   </SelectContent>
                 </Select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="color-theme">Color theme</Label>
-                <Select value={settings.colorTheme} onValueChange={(value) => updateSetting('colorTheme', value)}>
-                  <SelectTrigger id="color-theme" data-testid="select-color-theme">
+                <Select
+                  value={settings.colorTheme}
+                  onValueChange={(value) => updateSetting("colorTheme", value)}
+                >
+                  <SelectTrigger
+                    id="color-theme"
+                    data-testid="select-color-theme"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -316,13 +370,15 @@ export function AccessibilityPanel({
                   </SelectContent>
                 </Select>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <Label htmlFor="reduced-motion">Reduce animations</Label>
                 <Switch
                   id="reduced-motion"
                   checked={settings.reducedMotion}
-                  onCheckedChange={(checked) => updateSetting('reducedMotion', checked)}
+                  onCheckedChange={(checked) =>
+                    updateSetting("reducedMotion", checked)
+                  }
                   data-testid="switch-reduced-motion"
                 />
               </div>
@@ -335,11 +391,13 @@ export function AccessibilityPanel({
               <Settings className="text-gray-500" size={20} />
               Quick Actions
             </h3>
-            
+
             <div className="grid grid-cols-2 gap-2">
               <Button
                 onClick={() => {
-                  const text = document.querySelector('[data-testid="editor-content"]')?.textContent;
+                  const text = document.querySelector(
+                    '[data-testid="editor-content"]',
+                  )?.textContent;
                   if (text) readText(text);
                 }}
                 variant="outline"
@@ -349,9 +407,9 @@ export function AccessibilityPanel({
                 <Volume2 size={16} />
                 Read Content
               </Button>
-              
+
               <Button
-                onClick={() => updateSetting('focusMode', !settings.focusMode)}
+                onClick={() => updateSetting("focusMode", !settings.focusMode)}
                 variant="outline"
                 size="sm"
                 data-testid="button-toggle-focus"
