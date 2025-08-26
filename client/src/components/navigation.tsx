@@ -9,14 +9,16 @@ import {
   BookOpen,
   Target,
   Network,
-  Brain
+  Brain,
+  Accessibility,
+  Focus
 } from "lucide-react";
 
 export function Navigation() {
   const [location] = useLocation();
 
   const navItems = [
-    { path: "/", label: "Editor", icon: Home },
+    { path: "/app", label: "Editor", icon: Home },
     { path: "/how-to", label: "How-To Guide", icon: HelpCircle },
     { path: "/inspiration", label: "Inspiration", icon: Lightbulb },
     { path: "/suggestions", label: "AI Suggestions", icon: Wand2 },

@@ -9,7 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Navigation, AIAssistant, ReadingLevelChecker } from "@/components/navigation";
 import { ChapterTemplates } from "@/components/chapter-templates";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText } from "lucide-react";
+import { AccessibilityPanel } from "@/components/accessibility-panel";
+import { FocusMode } from "@/components/focus-mode";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus } from "lucide-react";
 
 interface Version {
   id: string;
@@ -48,6 +50,9 @@ export default function SpiralAuthor() {
   const [isComparing, setIsComparing] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
   const [selectedText, setSelectedText] = useState("");
+  const [showAccessibilityPanel, setShowAccessibilityPanel] = useState(false);
+  const [accessibilitySettings, setAccessibilitySettings] = useState<any>({});
+  const [focusMode, setFocusMode] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -307,6 +312,37 @@ export default function SpiralAuthor() {
     toast({ title: "Template Loaded!", description: `"${templateTitle}" template is ready for editing` });
   };
 
+  const handleAccessibilitySettings = (settings: any) => {
+    setAccessibilitySettings(settings);
+    
+    // Apply settings to the editor
+    if (editorRef.current) {
+      const editor = editorRef.current;
+      editor.style.fontSize = `${settings.fontSize}px`;
+      editor.style.lineHeight = settings.lineHeight.toString();
+      
+      // Apply contrast themes
+      if (settings.contrast === 'dark') {
+        editor.classList.add('dark-mode');
+      } else if (settings.contrast === 'high') {
+        editor.classList.add('high-contrast');
+      }
+      
+      // Auto-save if enabled
+      if (settings.autoSave && quill) {
+        const autoSaveInterval = setInterval(() => {
+          saveMutation.mutate();
+        }, 30000); // Every 30 seconds
+        
+        return () => clearInterval(autoSaveInterval);
+      }
+    }
+    
+    if (settings.focusMode) {
+      setFocusMode(true);
+    }
+  };
+
   return (
     <div className="spiral-container">
       <div className="spiral-header">
@@ -402,6 +438,22 @@ export default function SpiralAuthor() {
               >
                 <Wand2 size={16} />
                 AI Assistant
+              </Button>
+              <Button
+                onClick={() => setShowAccessibilityPanel(true)}
+                className="spiral-btn spiral-btn-secondary"
+                data-testid="button-accessibility"
+              >
+                <Accessibility size={16} />
+                Accessibility
+              </Button>
+              <Button
+                onClick={() => setFocusMode(true)}
+                className="spiral-btn spiral-btn-tertiary"
+                data-testid="button-focus-mode"
+              >
+                <Focus size={16} />
+                Focus Mode
               </Button>
             </div>
 
@@ -566,6 +618,21 @@ export default function SpiralAuthor() {
         <ReadingLevelChecker
           content={quill?.getText() || ""}
           onLevelChange={handleReadingLevelChange}
+        />
+        
+        {/* Accessibility Panel */}
+        <AccessibilityPanel
+          isOpen={showAccessibilityPanel}
+          onClose={() => setShowAccessibilityPanel(false)}
+          onSettingsChange={handleAccessibilitySettings}
+        />
+        
+        {/* Focus Mode */}
+        <FocusMode
+          isActive={focusMode}
+          onExit={() => setFocusMode(false)}
+          content={quill?.getText() || ""}
+          wordGoal={500}
         />
       </div>
     </div>
