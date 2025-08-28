@@ -68,7 +68,7 @@ export function AccessibilityPanel({
     const savedSettings = localStorage.getItem("spiralaccessibility-settings"); // your key name
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings);
-      parsed.autoSave = false; // <- hard-disable during beta
+      // <- hard-disable during beta
       setSettings(parsed);
       onSettingsChange(parsed);
     }
@@ -80,7 +80,7 @@ export function AccessibilityPanel({
       ...settings,
       [key]: value,
     };
-    newSettings.autoSave = false; // <- ignore attempts to enable
+    // <- ignore attempts to enable
     setSettings(newSettings);
     localStorage.setItem(
       "spiralaccessibility-settings",
