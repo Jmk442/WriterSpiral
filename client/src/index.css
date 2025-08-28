@@ -27,13 +27,13 @@
   
   /* Spiral Author custom colors */
   --spiral-gradient-primary: linear-gradient(135deg, hsl(239, 65%, 70%) 0%, hsl(280, 50%, 65%) 100%);
-  --spiral-gradient-header: linear-gradient(135deg, hsl(258, 70%, 65%) 0%, hsl(280, 60%, 70%) 100%);
+  --spiral-gradient-header: linear-gradient(135deg, hsl(258, 80%, 45%) 0%, hsl(280, 70%, 50%) 100%);
   --spiral-gradient-secondary: linear-gradient(135deg, hsl(330, 85%, 70%) 0%, hsl(346, 80%, 60%) 100%);
   --spiral-gradient-tertiary: linear-gradient(135deg, hsl(203, 100%, 65%) 0%, hsl(187, 100%, 50%) 100%);
   --spiral-gradient-success: linear-gradient(135deg, hsl(151, 75%, 80%) 0%, hsl(201, 80%, 75%) 100%);
   --spiral-gradient-warning: linear-gradient(135deg, hsl(45, 100%, 85%) 0%, hsl(25, 95%, 80%) 100%);
   --spiral-gradient-danger: linear-gradient(135deg, hsl(0, 80%, 70%) 0%, hsl(8, 80%, 65%) 100%);
-  --spiral-bg-main: linear-gradient(135deg, hsl(258, 70%, 65%) 0%, hsl(280, 60%, 70%) 100%);
+  --spiral-bg-main: linear-gradient(135deg, hsl(258, 70%, 45%) 0%, hsl(280, 60%, 50%) 100%);
   --spiral-glass: rgba(255, 255, 255, 1);
   --spiral-border: hsl(225, 15%, 90%);
   --spiral-sidebar-bg: hsl(240, 8%, 97%);
@@ -295,9 +295,10 @@ body::before {
   right: 0;
   bottom: 0;
   background: linear-gradient(135deg, 
-    hsl(258, 70%, 65%) 0%, 
-    hsl(280, 60%, 70%) 50%,
-    hsl(258, 70%, 65%) 100%
+    hsl(258, 80%, 45%) 0%, 
+    hsl(280, 70%, 50%) 30%,
+    hsl(300, 75%, 55%) 70%,
+    hsl(258, 80%, 45%) 100%
   );
   z-index: -1;
 }
