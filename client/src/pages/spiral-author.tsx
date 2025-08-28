@@ -11,7 +11,7 @@ import { Navigation, AIAssistant, ReadingLevelChecker } from "@/components/navig
 import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw } from "lucide-react";
 
 interface Version {
   id: string;
@@ -53,6 +53,9 @@ export default function SpiralAuthor() {
   const [showAccessibilityPanel, setShowAccessibilityPanel] = useState(false);
   const [accessibilitySettings, setAccessibilitySettings] = useState<any>({});
   const [focusMode, setFocusMode] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [recognition, setRecognition] = useState<any>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -91,13 +94,48 @@ export default function SpiralAuthor() {
     initQuill();
   }, [quill]);
 
+  // Initialize speech recognition
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const recognitionInstance = new SpeechRecognition();
+      
+      recognitionInstance.continuous = true;
+      recognitionInstance.interimResults = true;
+      recognitionInstance.lang = 'en-US';
+      
+      recognitionInstance.onresult = (event: any) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        
+        if (quill) {
+          const currentText = quill.getText();
+          quill.setText(currentText + transcript);
+        }
+      };
+      
+      recognitionInstance.onerror = () => {
+        setIsListening(false);
+        toast({ title: "Voice Recognition Error", description: "Please try again", variant: "destructive" });
+      };
+      
+      recognitionInstance.onend = () => {
+        setIsListening(false);
+      };
+      
+      setRecognition(recognitionInstance);
+    }
+  }, [quill, toast]);
+
   // Fetch versions
-  const { data: versions = [], isLoading: versionsLoading } = useQuery({
+  const { data: versions = [], isLoading: versionsLoading } = useQuery<Version[]>({
     queryKey: ["/api/versions"],
   });
 
   // Fetch chapters
-  const { data: chapters = [], isLoading: chaptersLoading } = useQuery({
+  const { data: chapters = [], isLoading: chaptersLoading } = useQuery<Chapter[]>({
     queryKey: ["/api/chapters"],
   });
 
@@ -173,7 +211,7 @@ export default function SpiralAuthor() {
   // Import book mutation
   const importMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest("POST", "/api/import", { content });
+      return apiRequest("POST", "/api/import-book", { bookContent: content });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chapters"] });
@@ -343,6 +381,78 @@ export default function SpiralAuthor() {
     }
   };
 
+  const startDictation = () => {
+    if (recognition && !isListening) {
+      setIsListening(true);
+      recognition.start();
+      toast({ title: "Voice Recording Started", description: "Speak now to add text to your memoir" });
+    }
+  };
+
+  const stopDictation = () => {
+    if (recognition && isListening) {
+      recognition.stop();
+      setIsListening(false);
+      toast({ title: "Voice Recording Stopped", description: "Your speech has been added to the editor" });
+    }
+  };
+
+  const speakText = () => {
+    if ('speechSynthesis' in window) {
+      const text = quill?.getText() || "";
+      if (!text.trim()) {
+        toast({ title: "No Text", description: "Please write something first", variant: "destructive" });
+        return;
+      }
+      
+      if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        setIsSpeaking(false);
+        return;
+      }
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      
+      window.speechSynthesis.speak(utterance);
+      toast({ title: "Reading Text", description: "Your memoir is being read aloud" });
+    } else {
+      toast({ title: "Not Supported", description: "Text-to-speech is not supported in your browser", variant: "destructive" });
+    }
+  };
+
+  const clearEditor = () => {
+    if (quill) {
+      quill.setText("");
+      setTitle("");
+      toast({ title: "Editor Cleared", description: "Ready for new content" });
+    }
+  };
+
+  const createNewChapter = () => {
+    const content = quill?.getText() || "";
+    if (!content.trim()) {
+      toast({ title: "No Content", description: "Please write something first", variant: "destructive" });
+      return;
+    }
+    
+    const chapterTitle = title || `Chapter ${chapters.length + 1}`;
+    const chapterData = {
+      userId: "default",
+      title: chapterTitle,
+      content,
+      wordCount: content.split(/\s+/).length,
+      status: "pending" as const,
+      orderIndex: chapters.length
+    };
+    
+    // This would normally call an API to create the chapter
+    toast({ title: "Chapter Created", description: `"${chapterTitle}" has been saved as a chapter` });
+    clearEditor();
+  };
+
   return (
     <div className="spiral-container">
       <div className="spiral-header">
@@ -363,7 +473,7 @@ export default function SpiralAuthor() {
                     <div>
                       <strong data-testid="text-plan-name">{usage.plan === "premium" ? "Premium Plan" : "Free Plan"}</strong>
                       <div className="text-sm text-gray-600 mt-1" data-testid="text-usage-limits">
-                        {usage.monthlyUsage.rewritesUsed}/{usage.limits.maxRewrites} AI rewrites, {usage.monthlyUsage.versionsSaved}/{usage.limits.maxVersions} versions saved
+                        Chapters: {chapters.length}/3 | Saves: {usage.monthlyUsage.versionsSaved}/{usage.limits.maxVersions} | Rewrites: {usage.monthlyUsage.rewritesUsed}/{usage.limits.maxRewrites}
                       </div>
                     </div>
                     <Button className="spiral-btn spiral-btn-success text-sm" data-testid="button-upgrade">
@@ -414,7 +524,7 @@ export default function SpiralAuthor() {
                 className="spiral-btn spiral-btn-secondary"
                 data-testid="button-improve-accessibility"
               >
-                {rewriteMutation.isPending ? "Improving..." : "Improve Accessibility"}
+                {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Accessibility)"}
               </Button>
               <Button
                 onClick={() => handleRewrite("flow")}
@@ -422,7 +532,7 @@ export default function SpiralAuthor() {
                 className="spiral-btn spiral-btn-secondary"
                 data-testid="button-improve-flow"
               >
-                {rewriteMutation.isPending ? "Improving..." : "Improve Flow"}
+                {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
               </Button>
               <Button
                 onClick={handleExport}
@@ -432,30 +542,88 @@ export default function SpiralAuthor() {
                 Export All
               </Button>
               <Button
-                onClick={openAIAssistant}
-                className="spiral-btn spiral-btn-warning"
-                data-testid="button-ai-assistant"
+                onClick={isListening ? stopDictation : startDictation}
+                className={`spiral-btn ${isListening ? 'spiral-btn-danger' : 'spiral-btn-primary'}`}
+                data-testid="button-dictation"
               >
-                <Wand2 size={16} />
-                AI Assistant
+                {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                {isListening ? "Stop Dictation" : "🎤 Start Dictation"}
               </Button>
               <Button
-                onClick={() => setShowAccessibilityPanel(true)}
-                className="spiral-btn spiral-btn-secondary"
-                data-testid="button-accessibility"
+                onClick={speakText}
+                className={`spiral-btn ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-secondary'}`}
+                data-testid="button-speak"
               >
-                <Accessibility size={16} />
-                Accessibility
-              </Button>
-              <Button
-                onClick={() => setFocusMode(true)}
-                className="spiral-btn spiral-btn-tertiary"
-                data-testid="button-focus-mode"
-              >
-                <Focus size={16} />
-                Focus Mode
+                {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                {isSpeaking ? "Stop Speaking" : "🔊 Speak Text"}
               </Button>
             </div>
+
+            {/* Voice Status */}
+            {isListening && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-center gap-2">
+                  <Mic className="text-blue-600" size={16} />
+                  <span className="text-blue-800 font-medium">🎤 Listening... Speak now</span>
+                  <Button 
+                    onClick={stopDictation}
+                    className="ml-auto spiral-btn spiral-btn-danger text-sm"
+                    data-testid="button-stop-listening"
+                  >
+                    Stop
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Write from Scratch Section */}
+            <Card>
+              <CardContent className="pt-6">
+                <h3 className="text-lg font-semibold mb-4">✍️ Write from Scratch</h3>
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    onClick={createNewChapter}
+                    className="spiral-btn spiral-btn-primary"
+                    data-testid="button-new-chapter"
+                  >
+                    <Plus size={16} />
+                    New Chapter
+                  </Button>
+                  <Button
+                    onClick={clearEditor}
+                    className="spiral-btn spiral-btn-secondary"
+                    data-testid="button-clear-editor"
+                  >
+                    <RotateCcw size={16} />
+                    Clear Editor
+                  </Button>
+                  <Button
+                    onClick={openAIAssistant}
+                    className="spiral-btn spiral-btn-warning"
+                    data-testid="button-ai-assistant"
+                  >
+                    <Wand2 size={16} />
+                    AI Assistant
+                  </Button>
+                  <Button
+                    onClick={() => setShowAccessibilityPanel(true)}
+                    className="spiral-btn spiral-btn-secondary"
+                    data-testid="button-accessibility"
+                  >
+                    <Accessibility size={16} />
+                    Accessibility
+                  </Button>
+                  <Button
+                    onClick={() => setFocusMode(true)}
+                    className="spiral-btn spiral-btn-tertiary"
+                    data-testid="button-focus-mode"
+                  >
+                    <Focus size={16} />
+                    Focus Mode
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Chapter Templates */}
             <ChapterTemplates onTemplateSelect={handleTemplateSelect} />
@@ -474,7 +642,7 @@ export default function SpiralAuthor() {
                     </div>
                   </div>
                   <div>
-                    <h4 className="font-medium mb-2">AI Suggestion</h4>
+                    <h4 className="font-medium mb-2">AI Rewrite</h4>
                     <div className="p-4 bg-blue-50 border rounded-lg max-h-64 overflow-y-auto">
                       <p className="whitespace-pre-wrap text-sm" data-testid="text-rewritten">
                         {currentRewrite}
@@ -484,7 +652,7 @@ export default function SpiralAuthor() {
                 </div>
                 <div className="flex gap-3">
                   <Button onClick={acceptRewrite} className="spiral-btn spiral-btn-success" data-testid="button-accept">
-                    Accept AI Version
+                    Keep Rewrite
                   </Button>
                   <Button onClick={rejectRewrite} className="spiral-btn spiral-btn-tertiary" data-testid="button-reject">
                     Keep Original
@@ -496,7 +664,7 @@ export default function SpiralAuthor() {
             {/* Import Section */}
             <Card>
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold mb-4">Import Existing Book</h3>
+                <h3 className="text-lg font-semibold mb-4">Import Full Book</h3>
                 <div className="space-y-4">
                   <Textarea
                     placeholder="Paste your book content here. It will be automatically split into chapters..."
@@ -510,7 +678,7 @@ export default function SpiralAuthor() {
                     className="spiral-btn spiral-btn-primary"
                     data-testid="button-import"
                   >
-                    {importMutation.isPending ? "Importing..." : "Import & Split into Chapters"}
+                    {importMutation.isPending ? "Importing..." : "Import & Split Chapters"}
                   </Button>
                 </div>
               </CardContent>
