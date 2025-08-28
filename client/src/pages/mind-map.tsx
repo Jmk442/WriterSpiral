@@ -26,11 +26,11 @@ export default function MindMapPage() {
   const svgRef = useRef<SVGSVGElement>(null);
 
   const nodeColors = {
-    main: 'bg-purple-500 text-white border-purple-600',
-    chapter: 'bg-blue-500 text-white border-blue-600',
-    character: 'bg-green-500 text-white border-green-600',
-    theme: 'bg-orange-500 text-white border-orange-600',
-    memory: 'bg-pink-500 text-white border-pink-600'
+    main: '#8b5cf6',
+    chapter: '#3b82f6',
+    character: '#10b981',
+    theme: '#f59e0b',
+    memory: '#ec4899'
   };
 
   const nodeIcons = {
@@ -179,16 +179,20 @@ export default function MindMapPage() {
                 <div>
                   <Label>Node Type</Label>
                   <div className="grid grid-cols-2 gap-2 mt-2">
-                    {Object.entries(nodeColors).filter(([type]) => type !== 'main').map(([type, colorClass]) => {
+                    {Object.entries(nodeColors).filter(([type]) => type !== 'main').map(([type, color]) => {
                       const Icon = nodeIcons[type as keyof typeof nodeIcons];
                       return (
                         <Button
                           key={type}
                           onClick={() => setNodeType(type as MindMapNode['type'])}
-                          className={`${nodeType === type ? colorClass : 'bg-gray-200'} text-xs h-8`}
+                          className={`text-xs h-8 text-white border-0`}
+                          style={{
+                            backgroundColor: nodeType === type ? color : '#e5e7eb',
+                            color: nodeType === type ? 'white' : '#374151'
+                          }}
                           data-testid={`button-type-${type}`}
                         >
-                          <Icon size={12} />
+                          <Icon size={12} className="mr-1" />
                           {type}
                         </Button>
                       );
@@ -276,33 +280,51 @@ export default function MindMapPage() {
                   {/* Nodes */}
                   {nodes.map(node => {
                     const Icon = nodeIcons[node.type];
+                    const radius = node.type === 'main' ? 50 : 35;
                     return (
                       <g key={node.id}>
+                        {/* White background circle for better text readability */}
                         <circle
                           cx={node.x}
                           cy={node.y}
-                          r={node.type === 'main' ? 40 : 30}
-                          className={`${nodeColors[node.type]} cursor-pointer transition-all`}
+                          r={radius + 2}
+                          fill="white"
+                          stroke="#e2e8f0"
+                          strokeWidth="2"
+                        />
+                        <circle
+                          cx={node.x}
+                          cy={node.y}
+                          r={radius}
+                          fill={nodeColors[node.type]}
+                          className="cursor-pointer transition-all"
                           stroke={selectedNode === node.id ? "#000" : "transparent"}
                           strokeWidth="3"
                           onMouseDown={(e) => handleMouseDown(node.id, e)}
                           data-testid={`node-${node.id}`}
                         />
+                        {/* Main text */}
                         <text
                           x={node.x}
-                          y={node.y - 5}
+                          y={node.y - 2}
                           textAnchor="middle"
-                          className="text-white text-xs font-semibold pointer-events-none select-none"
-                          fontSize={node.type === 'main' ? "12" : "10"}
+                          className="text-white font-bold pointer-events-none select-none"
+                          fontSize={node.type === 'main' ? "13" : "11"}
+                          fill="white"
+                          stroke="rgba(0,0,0,0.3)"
+                          strokeWidth="0.5"
                         >
-                          {node.text.length > 15 ? node.text.substring(0, 15) + '...' : node.text}
+                          {node.text.length > 12 ? node.text.substring(0, 12) + '...' : node.text}
                         </text>
+                        {/* Type label below the circle */}
                         <text
                           x={node.x}
-                          y={node.y + 10}
+                          y={node.y + radius + 15}
                           textAnchor="middle"
-                          className="text-white text-xs pointer-events-none select-none opacity-75"
-                          fontSize="8"
+                          className="pointer-events-none select-none"
+                          fontSize="10"
+                          fill="#475569"
+                          fontWeight="500"
                         >
                           {node.type}
                         </text>

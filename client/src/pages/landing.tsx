@@ -33,14 +33,14 @@ export default function LandingPage() {
     {
       icon: Brain,
       title: "AI-Powered Writing Assistant",
-      description: "Get intelligent suggestions for flow, accessibility, and story development",
+      description: "Get intelligent suggestions for flow, clarity, and story development",
       color: "text-purple-500"
     },
     {
-      icon: Focus,
-      title: "ADHD-Friendly Focus Mode",
-      description: "Distraction-free writing environment with customizable settings",
-      color: "text-blue-500"
+      icon: BookOpen,
+      title: "Chapter Templates & Structure",
+      description: "Pre-built memoir templates and story structure guidance",
+      color: "text-indigo-500"
     },
     {
       icon: Mic,
@@ -51,20 +51,20 @@ export default function LandingPage() {
     {
       icon: Volume2,
       title: "Audio Feedback & Read-Aloud",
-      description: "Text-to-speech for reviewing your work and accessibility support",
+      description: "Text-to-speech for reviewing your work",
       color: "text-orange-500"
     },
     {
-      icon: Accessibility,
-      title: "Neurodiversity Support",
-      description: "Customizable interface for different cognitive and learning styles",
-      color: "text-pink-500"
+      icon: Focus,
+      title: "Focus Mode",
+      description: "Distraction-free writing environment",
+      color: "text-blue-500"
     },
     {
-      icon: BookOpen,
-      title: "Chapter Templates & Structure",
-      description: "Pre-built memoir templates and story structure guidance",
-      color: "text-indigo-500"
+      icon: Accessibility,
+      title: "Adaptive Interface",
+      description: "Customizable interface that adapts to your preferences",
+      color: "text-pink-500"
     }
   ];
 
@@ -143,8 +143,8 @@ export default function LandingPage() {
           </h2>
           
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            The complete memoir writing platform designed for everyone - including neurodivergent writers. 
-            Get AI assistance, focus modes, voice commands, and accessibility features all in one place.
+            The complete memoir writing platform designed for everyone. 
+            Get AI assistance, focus modes, voice commands, and adaptive features all in one place.
           </p>
 
           <div className="flex justify-center gap-4 mb-12">
@@ -164,7 +164,7 @@ export default function LandingPage() {
           <div className="flex justify-center items-center gap-8 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <Heart className="text-red-500" size={16} />
-              Neurodiversity Friendly
+              Writer Friendly
             </div>
             <div className="flex items-center gap-2">
               <Users className="text-blue-500" size={16} />
@@ -208,15 +208,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Accessibility Highlight */}
+      {/* Adaptive Features Section */}
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-gradient-to-r from-purple-500 to-blue-600 text-white rounded-2xl p-12">
             <Accessibility size={48} className="mx-auto mb-6" />
-            <h3 className="text-3xl font-bold mb-4">Built for Neurodivergent Writers</h3>
+            <h3 className="text-3xl font-bold mb-4">Adaptive Writing Experience</h3>
             <p className="text-xl mb-8 opacity-90">
-              Whether you have ADHD, dyslexia, autism, or other neurodivergent traits, 
-              Spiral Author adapts to your unique writing style and needs.
+              Spiral Author adapts to your unique writing style and preferences,
+              with optional features that enhance your creative process.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
               <div>
@@ -235,6 +235,17 @@ export default function LandingPage() {
                 <p className="text-sm opacity-80">Text-to-speech support</p>
               </div>
             </div>
+            <div className="mt-8">
+              <p className="text-sm opacity-75">
+                <Button 
+                  className="bg-white/20 hover:bg-white/30 border border-white/30 text-white text-sm"
+                  data-testid="button-accessibility-options"
+                >
+                  <Accessibility size={16} className="mr-2" />
+                  View Accessibility Options
+                </Button>
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -244,7 +255,7 @@ export default function LandingPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h3 className="text-3xl font-bold mb-6">Ready to Start Your Story?</h3>
           <p className="text-xl text-gray-600 mb-8">
-            Join thousands of writers who are crafting their memoirs with AI assistance and accessibility features.
+            Join thousands of writers who are crafting their memoirs with AI assistance and adaptive features.
           </p>
           <Link href="/app">
             <Button size="lg" className="spiral-btn spiral-btn-primary text-lg px-12 py-4" data-testid="button-start-journey">
