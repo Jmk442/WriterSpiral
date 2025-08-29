@@ -23,6 +23,7 @@ import {
   Sun,
   Settings,
 } from "lucide-react";
+import { ThemeCustomizer, useTheme } from "./theme-customizer";
 
 interface AccessibilitySettings {
   focusMode: boolean;
@@ -48,6 +49,8 @@ export function AccessibilityPanel({
   onClose: () => void;
   onSettingsChange: (settings: AccessibilitySettings) => void;
 }) {
+  const { currentTheme, changeTheme } = useTheme();
+  const [showThemeCustomizer, setShowThemeCustomizer] = useState(false);
   const [settings, setSettings] = useState<AccessibilitySettings>({
     focusMode: false,
     voiceCommands: false,
@@ -351,24 +354,24 @@ export function AccessibilityPanel({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="color-theme">Color theme</Label>
-                <Select
-                  value={settings.colorTheme}
-                  onValueChange={(value) => updateSetting("colorTheme", value)}
+                <Label>Visual Theme</Label>
+                <Button
+                  onClick={() => setShowThemeCustomizer(true)}
+                  variant="outline"
+                  className="w-full justify-start gap-2"
+                  data-testid="button-open-theme-customizer"
                 >
-                  <SelectTrigger
-                    id="color-theme"
-                    data-testid="select-color-theme"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="default">Default</SelectItem>
-                    <SelectItem value="dyslexia">Dyslexia-friendly</SelectItem>
-                    <SelectItem value="warm">Warm colors</SelectItem>
-                    <SelectItem value="cool">Cool colors</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <Palette size={16} />
+                  Customize Colors & Accessibility
+                </Button>
+                <p className="text-xs text-gray-500">
+                  Current: {currentTheme === 'mauve' ? 'Mauve Dreams' : 
+                           currentTheme === 'highContrast' ? 'High Contrast' :
+                           currentTheme === 'colorblindSafe' ? 'Colorblind Friendly' :
+                           currentTheme === 'calm' ? 'Calm Focus' :
+                           currentTheme === 'warm' ? 'Warm Embrace' : 
+                           currentTheme === 'darkMode' ? 'Dark Comfort' : 'Default'}
+                </p>
               </div>
 
               <div className="flex items-center justify-between">
@@ -421,6 +424,14 @@ export function AccessibilityPanel({
           </div>
         </CardContent>
       </Card>
+
+      {/* Theme Customizer Modal */}
+      <ThemeCustomizer
+        isOpen={showThemeCustomizer}
+        onClose={() => setShowThemeCustomizer(false)}
+        currentTheme={currentTheme}
+        onThemeChange={changeTheme}
+      />
     </div>
   );
 }

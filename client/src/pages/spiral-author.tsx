@@ -11,6 +11,7 @@ import { Navigation, AIAssistant, ReadingLevelChecker } from "@/components/navig
 import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
+import { useTheme } from "@/components/theme-customizer";
 import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw } from "lucide-react";
 
 interface Version {
@@ -43,6 +44,7 @@ interface Usage {
 }
 
 export default function SpiralAuthor() {
+  const { currentTheme, applyTheme } = useTheme();
   const [title, setTitle] = useState("");
   const [bookContent, setBookContent] = useState("");
   const [quill, setQuill] = useState<any>(null);
