@@ -62,7 +62,7 @@ export function AccessibilityPanel({
     contrast: "normal",
     colorTheme: "default",
     reducedMotion: false,
-    autoSave: false, // PERMANENTLY DISABLED
+    autoSave: false, // Now enabled with smart limits
     wordGoals: false,
     breakReminders: false,
   });
@@ -72,8 +72,8 @@ export function AccessibilityPanel({
     const savedSettings = localStorage.getItem("spiralaccessibility-settings");
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings);
-      // Force disable auto-save to prevent crashes
-      parsed.autoSave = false;
+      // Auto-save now has smart limits, but default to off for user choice
+      if (parsed.autoSave === undefined) parsed.autoSave = false;
       // Don't auto-enable focus mode on app load - user should choose when to enter focus mode
       parsed.focusMode = false;
       setSettings(parsed);
@@ -87,10 +87,8 @@ export function AccessibilityPanel({
       ...settings,
       [key]: value,
     };
-    // FORCE DISABLE AUTO-SAVE - prevents version limit crashes
-    if (key === 'autoSave') {
-      newSettings.autoSave = false;
-    }
+    // Auto-save now has smart limits and error handling
+    // Users can enable/disable as needed
     setSettings(newSettings);
     localStorage.setItem(
       "spiralaccessibility-settings",
@@ -190,9 +188,11 @@ export function AccessibilityPanel({
                 />
               </div>
 
-              {/* AUTO-SAVE DISABLED - prevents version limit crashes
               <div className="flex items-center justify-between">
-                <Label htmlFor="auto-save">Auto-save every 30 seconds</Label>
+                <div className="space-y-1">
+                  <Label htmlFor="auto-save">Smart Auto-save (every 30 seconds)</Label>
+                  <p className="text-xs text-gray-500">Automatically saves when you have version space remaining</p>
+                </div>
                 <Switch
                   id="auto-save"
                   checked={settings.autoSave}
@@ -202,7 +202,6 @@ export function AccessibilityPanel({
                   data-testid="switch-auto-save"
                 />
               </div>
-              */}
 
               <div className="flex items-center justify-between">
                 <Label htmlFor="break-reminders">Break reminders</Label>
