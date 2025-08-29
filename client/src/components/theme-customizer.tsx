@@ -28,9 +28,9 @@ export const themePresets = {
     accessibility: "standard"
   },
   
-  // Colorblind-friendly option
+  // Vision-friendly option
   colorblindSafe: {
-    name: "Colorblind Safe",
+    name: "Vision Friendly",
     description: "Blue and orange tones safe for most color vision types",
     background: "linear-gradient(135deg, hsl(210, 25%, 95%) 0%, hsl(220, 30%, 92%) 50%, hsl(230, 35%, 89%) 100%)",
     header: "linear-gradient(135deg, hsl(210, 25%, 85%) 0%, hsl(230, 35%, 79%) 100%)",
@@ -156,7 +156,7 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
                   <div className="flex flex-wrap gap-1">
                     {theme.accessibility === 'colorblind-safe' && (
                       <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
-                        Colorblind Safe
+                        Vision Friendly
                       </span>
                     )}
                     {theme.accessibility === 'calming' && (
@@ -187,7 +187,7 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
           <div className="mt-6 p-4 bg-blue-50 rounded-lg">
             <h4 className="font-semibold text-sm mb-2">Accessibility Features</h4>
             <ul className="text-xs text-gray-600 space-y-1">
-              <li>• <strong>Colorblind Safe:</strong> Uses blue/orange combinations safe for most color vision types</li>
+              <li>• <strong>Vision Friendly:</strong> Uses blue/orange combinations safe for most color vision types</li>
               <li>• <strong>Calming:</strong> Soft colors to reduce visual stress and anxiety</li>
               <li>• <strong>Dark Mode:</strong> Reduces eye strain and light sensitivity</li>
             </ul>
