@@ -73,6 +73,8 @@ export function AccessibilityPanel({
       const parsed = JSON.parse(savedSettings);
       // Force disable auto-save to prevent crashes
       parsed.autoSave = false;
+      // Don't auto-enable focus mode on app load - user should choose when to enter focus mode
+      parsed.focusMode = false;
       setSettings(parsed);
       onSettingsChange(parsed);
     }
