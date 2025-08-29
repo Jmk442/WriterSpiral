@@ -456,7 +456,7 @@ export default function SpiralAuthor() {
   };
 
   return (
-    <div className="spiral-container">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
         <h1>Spiral Author</h1>
         <p>Craft your story with AI-powered assistance</p>
@@ -469,7 +469,7 @@ export default function SpiralAuthor() {
           <div className="lg:col-span-2 space-y-6">
             {/* Subscription Status */}
             {usage && (
-              <Card className="bg-gray-50 border-2">
+              <Card className="bg-white/80 backdrop-blur-sm border-2 border-purple-200">
                 <CardContent className="pt-6">
                   <div className="flex justify-between items-center">
                     <div>
@@ -505,7 +505,7 @@ export default function SpiralAuthor() {
             <div className="space-y-4">
               <div 
                 ref={editorRef} 
-                className="min-h-[400px] bg-white border rounded-lg"
+                className="min-h-[400px] bg-white/90 backdrop-blur-sm border border-purple-200 rounded-lg shadow-sm"
                 data-testid="editor-content"
               />
             </div>
@@ -563,7 +563,7 @@ export default function SpiralAuthor() {
 
             {/* Voice Status */}
             {isListening && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
                 <div className="flex items-center gap-2">
                   <Mic className="text-blue-600" size={16} />
                   <span className="text-blue-800 font-medium">🎤 Listening... Speak now</span>
@@ -637,7 +637,7 @@ export default function SpiralAuthor() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div>
                     <h4 className="font-medium mb-2">Original Text</h4>
-                    <div className="p-4 bg-gray-50 border rounded-lg max-h-64 overflow-y-auto">
+                    <div className="p-4 bg-white/80 backdrop-blur-sm border border-purple-200 rounded-lg max-h-64 overflow-y-auto">
                       <p className="whitespace-pre-wrap text-sm" data-testid="text-original">
                         {quill?.getText() || ""}
                       </p>
@@ -645,7 +645,7 @@ export default function SpiralAuthor() {
                   </div>
                   <div>
                     <h4 className="font-medium mb-2">AI Rewrite</h4>
-                    <div className="p-4 bg-blue-50 border rounded-lg max-h-64 overflow-y-auto">
+                    <div className="p-4 bg-purple-50/80 backdrop-blur-sm border border-purple-200 rounded-lg max-h-64 overflow-y-auto">
                       <p className="whitespace-pre-wrap text-sm" data-testid="text-rewritten">
                         {currentRewrite}
                       </p>
@@ -700,7 +700,7 @@ export default function SpiralAuthor() {
                 ) : (
                   <div className="space-y-3 max-h-64 overflow-y-auto">
                     {versions.map((version: Version) => (
-                      <div key={version.id} className="flex items-center justify-between p-3 border rounded-lg bg-gray-50">
+                      <div key={version.id} className="flex items-center justify-between p-3 border border-purple-200 rounded-lg bg-white/60 backdrop-blur-sm">
                         <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-sm truncate" data-testid={`text-version-title-${version.id}`}>
                             {version.title}
@@ -743,7 +743,7 @@ export default function SpiralAuthor() {
                 ) : (
                   <div className="space-y-3 max-h-64 overflow-y-auto">
                     {chapters.map((chapter: Chapter) => (
-                      <div key={chapter.id} className="flex items-center justify-between p-3 border rounded-lg bg-gray-50">
+                      <div key={chapter.id} className="flex items-center justify-between p-3 border border-purple-200 rounded-lg bg-white/60 backdrop-blur-sm">
                         <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-sm truncate" data-testid={`text-chapter-title-${chapter.id}`}>
                             {chapter.title}
