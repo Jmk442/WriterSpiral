@@ -190,8 +190,8 @@ export function AccessibilityPanel({
 
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
-                  <Label htmlFor="auto-save">Smart Auto-save (every 30 seconds)</Label>
-                  <p className="text-xs text-gray-500">Automatically saves when you have version space remaining</p>
+                  <Label htmlFor="auto-save">Auto-save (every 30 seconds)</Label>
+                  <p className="text-xs text-gray-500">Automatically saves versions with rolling backup system</p>
                 </div>
                 <Switch
                   id="auto-save"

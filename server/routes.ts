@@ -83,15 +83,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const maxVersions = user.plan === "premium" ? 50 : 5;
+      
+      let wasAtLimit = false;
+      
+      // If at limit, delete oldest version to make room
       if ((usage.versionsSaved || 0) >= maxVersions) {
-        return res.status(403).json({ 
-          message: `Version limit reached (${maxVersions}). Upgrade your plan to save more versions.`,
-          upgradeRequired: true 
-        });
+        const allVersions = await storage.getVersions(DEFAULT_USER_ID);
+        if (allVersions.length > 0) {
+          // Sort by creation date and delete the oldest
+          const oldestVersion = allVersions.sort((a, b) => {
+            const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return dateA - dateB;
+          })[0];
+          
+          await storage.deleteVersion(oldestVersion.id);
+          // Decrease usage count since we deleted one
+          await storage.updateUsage(DEFAULT_USER_ID, { versionsSaved: (usage.versionsSaved || 0) - 1 });
+          wasAtLimit = true;
+        }
       }
 
+      const currentVersionCount = wasAtLimit ? (usage.versionsSaved || 0) - 1 : (usage.versionsSaved || 0);
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const filename = `v${String((usage.versionsSaved || 0) + 1).padStart(3, '0')}_${title.toLowerCase().replace(/\s+/g, '_')}_${timestamp}.txt`;
+      const filename = `v${String(currentVersionCount + 1).padStart(3, '0')}_${title.toLowerCase().replace(/\s+/g, '_')}_${timestamp}.txt`;
 
       const versionData = {
         userId: DEFAULT_USER_ID,
@@ -101,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const version = await storage.createVersion(versionData);
-      await storage.updateUsage(DEFAULT_USER_ID, { versionsSaved: (usage.versionsSaved || 0) + 1 });
+      await storage.updateUsage(DEFAULT_USER_ID, { versionsSaved: currentVersionCount + 1 });
 
       res.json({ 
         message: `Version "${title}" saved successfully!`,

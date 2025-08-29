@@ -1,8 +1,8 @@
 # Spiral Author - Feedback Collection and Collaboration Template
 
 ## Tester Information
-- **Name/Identifier:** 
-- **Date of Testing:** 
+- **JFK** 
+- **29/8/25:** 
 - **Condition/Accessibility Needs:** 
 - **Contact Method Preferred:** 
 

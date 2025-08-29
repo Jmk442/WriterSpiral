@@ -257,35 +257,12 @@ export default function SpiralAuthor() {
       queryClient.invalidateQueries({ queryKey: ["/api/usage"] });
       toast({ title: "Saved!", description: "Version saved successfully" });
     },
-    onError: async (error: any) => {
-      // Handle version limit errors gracefully
-      try {
-        const errorData = await error.response?.json();
-        if (errorData?.upgradeRequired) {
-          toast({ 
-            title: "Version Limit Reached", 
-            description: errorData.message || "Upgrade your plan to save more versions. Auto-save disabled.",
-            variant: "destructive" 
-          });
-          // Disable auto-save when limit reached
-          const newSettings = { ...accessibilitySettings, autoSave: false };
-          setAccessibilitySettings(newSettings);
-          localStorage.setItem("spiralaccessibility-settings", JSON.stringify(newSettings));
-        } else {
-          toast({ 
-            title: "Error", 
-            description: errorData?.message || "Failed to save version",
-            variant: "destructive" 
-          });
-        }
-      } catch {
-        // Fallback for parsing errors
-        toast({ 
-          title: "Error", 
-          description: "Failed to save version",
-          variant: "destructive" 
-        });
-      }
+    onError: () => {
+      toast({ 
+        title: "Error", 
+        description: "Failed to save version",
+        variant: "destructive" 
+      });
     }
   });
 
@@ -562,44 +539,13 @@ export default function SpiralAuthor() {
         editor.classList.add('high-contrast');
       }
       
-      // Smart auto-save with usage limit checking
+      // Auto-save with rolling backup (server handles version management)
       if (settings.autoSave && quill) {
-        const autoSaveInterval = setInterval(async () => {
-          // Get current usage data
-          try {
-            const response = await apiRequest("GET", "/api/usage");
-            const currentUsage = await response.json();
-            
-            if (currentUsage && currentUsage.monthlyUsage) {
-              const currentVersions = currentUsage.monthlyUsage.versionsSaved || 0;
-              const maxVersions = currentUsage.limits.maxVersions || 5;
-              
-              // Only auto-save if we have at least 2 versions left
-              if (currentVersions < maxVersions - 1) {
-                // Check if content has actually changed
-                const currentContent = quill.getText().trim();
-                if (currentContent && currentContent.length > 10) {
-                  saveMutation.mutate();
-                }
-              } else if (currentVersions === maxVersions - 1) {
-                // Warn user they're on their last auto-save
-                toast({ 
-                  title: "Auto-save Warning", 
-                  description: "You have 1 auto-save remaining. Consider upgrading your plan.",
-                  variant: "destructive" 
-                });
-                const newSettings = { ...accessibilitySettings, autoSave: false };
-                setAccessibilitySettings(newSettings);
-                localStorage.setItem("spiralaccessibility-settings", JSON.stringify(newSettings));
-              }
-            }
-          } catch (error) {
-            // If we can't check usage, auto-save anyway but warn user
-            console.log("Auto-save: Could not check usage limits");
-            const currentContent = quill.getText().trim();
-            if (currentContent && currentContent.length > 10) {
-              saveMutation.mutate();
-            }
+        const autoSaveInterval = setInterval(() => {
+          // Check if content has actually changed and is meaningful
+          const currentContent = quill.getText().trim();
+          if (currentContent && currentContent.length > 10) {
+            saveMutation.mutate();
           }
         }, 30000); // Every 30 seconds
         
