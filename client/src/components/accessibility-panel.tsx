@@ -61,7 +61,7 @@ export function AccessibilityPanel({
     contrast: "normal",
     colorTheme: "default",
     reducedMotion: false,
-    autoSave: false,
+    autoSave: false, // PERMANENTLY DISABLED
     wordGoals: false,
     breakReminders: false,
   });
@@ -83,7 +83,10 @@ export function AccessibilityPanel({
       ...settings,
       [key]: value,
     };
-    // <- ignore attempts to enable
+    // FORCE DISABLE AUTO-SAVE - prevents version limit crashes
+    if (key === 'autoSave') {
+      newSettings.autoSave = false;
+    }
     setSettings(newSettings);
     localStorage.setItem(
       "spiralaccessibility-settings",
@@ -184,6 +187,7 @@ export function AccessibilityPanel({
                 />
               </div>
 
+              {/* AUTO-SAVE DISABLED - prevents version limit crashes
               <div className="flex items-center justify-between">
                 <Label htmlFor="auto-save">Auto-save every 30 seconds</Label>
                 <Switch
@@ -195,6 +199,7 @@ export function AccessibilityPanel({
                   data-testid="switch-auto-save"
                 />
               </div>
+              */}
 
               <div className="flex items-center justify-between">
                 <Label htmlFor="break-reminders">Break reminders</Label>
