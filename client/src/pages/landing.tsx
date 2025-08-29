@@ -134,7 +134,7 @@ export default function LandingPage() {
       <section className="py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">
           <h2 className="text-5xl font-bold mb-6 bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Write Your Story with
+            Craft Your Story with
             <br />
             <span className="relative">
               AI-Powered Assistance
