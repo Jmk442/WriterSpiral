@@ -17,59 +17,15 @@ export const themePresets = {
     accessibility: "standard"
   },
   
-  // High contrast for visual impairments
-  highContrast: {
-    name: "High Contrast",
-    description: "Sharp black and white contrast",
-    background: "linear-gradient(135deg, hsl(0, 0%, 20%) 0%, hsl(0, 0%, 10%) 100%)",
-    header: "linear-gradient(135deg, hsl(0, 0%, 0%) 0%, hsl(0, 0%, 15%) 100%)",
-    primary: "linear-gradient(135deg, hsl(0, 0%, 100%) 0%, hsl(0, 0%, 95%) 100%)",
-    secondary: "linear-gradient(135deg, hsl(60, 100%, 90%) 0%, hsl(60, 100%, 80%) 100%)",
-    accessibility: "high-contrast"
-  },
-  
-  // Deuteranopia (red-green colorblind) friendly
-  colorblindSafe: {
-    name: "Colorblind Friendly",
-    description: "Blue and orange tones",
-    background: "linear-gradient(135deg, hsl(200, 70%, 60%) 0%, hsl(210, 65%, 58%) 50%, hsl(220, 60%, 55%) 100%)",
-    header: "linear-gradient(135deg, hsl(200, 70%, 60%) 0%, hsl(220, 60%, 55%) 100%)",
-    primary: "linear-gradient(135deg, hsl(200, 70%, 70%) 0%, hsl(220, 60%, 65%) 100%)",
-    secondary: "linear-gradient(135deg, hsl(30, 85%, 70%) 0%, hsl(40, 80%, 60%) 100%)",
-    accessibility: "colorblind-safe"
-  },
-  
-  // Calming theme for ADHD/anxiety
-  calm: {
-    name: "Calm Focus",
-    description: "Soft greens and blues",
-    background: "linear-gradient(135deg, hsl(170, 50%, 65%) 0%, hsl(180, 45%, 62%) 50%, hsl(190, 40%, 60%) 100%)",
-    header: "linear-gradient(135deg, hsl(170, 50%, 65%) 0%, hsl(190, 40%, 60%) 100%)",
-    primary: "linear-gradient(135deg, hsl(170, 50%, 75%) 0%, hsl(190, 40%, 70%) 100%)",
-    secondary: "linear-gradient(135deg, hsl(150, 45%, 70%) 0%, hsl(160, 40%, 65%) 100%)",
-    accessibility: "calming"
-  },
-  
-  // Warm theme for comfort
-  warm: {
-    name: "Warm Embrace",
-    description: "Cozy orange and pink tones",
-    background: "linear-gradient(135deg, hsl(20, 70%, 68%) 0%, hsl(30, 65%, 65%) 50%, hsl(40, 60%, 62%) 100%)",
-    header: "linear-gradient(135deg, hsl(20, 70%, 68%) 0%, hsl(40, 60%, 62%) 100%)",
-    primary: "linear-gradient(135deg, hsl(20, 70%, 78%) 0%, hsl(40, 60%, 72%) 100%)",
-    secondary: "linear-gradient(135deg, hsl(350, 65%, 75%) 0%, hsl(10, 70%, 70%) 100%)",
-    accessibility: "warm"
-  },
-  
-  // Dark mode for light sensitivity
-  darkMode: {
-    name: "Dark Comfort",
-    description: "Easy on the eyes",
-    background: "linear-gradient(135deg, hsl(230, 25%, 25%) 0%, hsl(240, 20%, 20%) 50%, hsl(250, 15%, 15%) 100%)",
-    header: "linear-gradient(135deg, hsl(230, 25%, 25%) 0%, hsl(250, 15%, 15%) 100%)",
-    primary: "linear-gradient(135deg, hsl(230, 35%, 35%) 0%, hsl(250, 25%, 25%) 100%)",
-    secondary: "linear-gradient(135deg, hsl(270, 45%, 45%) 0%, hsl(280, 35%, 35%) 100%)",
-    accessibility: "dark-mode"
+  // Purple theme
+  purple: {
+    name: "Purple Focus",
+    description: "Rich purple tones",
+    background: "linear-gradient(135deg, hsl(260, 70%, 55%) 0%, hsl(270, 65%, 52%) 50%, hsl(280, 60%, 50%) 100%)",
+    header: "linear-gradient(135deg, hsl(260, 70%, 55%) 0%, hsl(280, 60%, 50%) 100%)",
+    primary: "linear-gradient(135deg, hsl(260, 70%, 65%) 0%, hsl(280, 60%, 60%) 100%)",
+    secondary: "linear-gradient(135deg, hsl(290, 85%, 65%) 0%, hsl(310, 80%, 55%) 100%)",
+    accessibility: "standard"
   }
 };
 
@@ -145,32 +101,10 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
                 
                 {/* Theme Info */}
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-sm flex items-center gap-2">
-                    {theme.accessibility === 'high-contrast' && <Contrast className="w-4 h-4" />}
-                    {theme.accessibility === 'colorblind-safe' && <Eye className="w-4 h-4" />}
-                    {theme.accessibility === 'dark-mode' && <Sun className="w-4 h-4" />}
+                  <h3 className="font-semibold text-sm">
                     {theme.name}
                   </h3>
                   <p className="text-xs text-gray-600">{theme.description}</p>
-                  
-                  {/* Accessibility badges */}
-                  <div className="flex flex-wrap gap-1">
-                    {theme.accessibility === 'colorblind-safe' && (
-                      <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
-                        Colorblind Safe
-                      </span>
-                    )}
-                    {theme.accessibility === 'calming' && (
-                      <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded">
-                        Calming
-                      </span>
-                    )}
-                    {theme.accessibility === 'dark-mode' && (
-                      <span className="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded">
-                        Light Sensitive
-                      </span>
-                    )}
-                  </div>
                 </div>
                 
                 {currentTheme === key && (
@@ -184,15 +118,6 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
             ))}
           </div>
           
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-semibold text-sm mb-2">Accessibility Features</h4>
-            <ul className="text-xs text-gray-600 space-y-1">
-              <li>• <strong>High Contrast:</strong> Enhanced visibility for visual impairments</li>
-              <li>• <strong>Colorblind Safe:</strong> Uses blue/orange combinations safe for most color vision types</li>
-              <li>• <strong>Calming:</strong> Soft colors to reduce visual stress and anxiety</li>
-              <li>• <strong>Dark Mode:</strong> Reduces eye strain and light sensitivity</li>
-            </ul>
-          </div>
         </CardContent>
       </Card>
     </div>
@@ -226,7 +151,7 @@ export function useTheme() {
     // Add theme class to body for specific theme overrides
     const body = document.body;
     // Remove all existing theme classes
-    body.classList.remove('theme-mauve', 'theme-purple', 'theme-highContrast', 'theme-colorblindSafe', 'theme-calm', 'theme-warm', 'theme-darkMode');
+    body.classList.remove('theme-mauve', 'theme-purple');
     // Add current theme class
     body.classList.add(`theme-${themeKey}`);
 
