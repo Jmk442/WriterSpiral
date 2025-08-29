@@ -155,11 +155,6 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
                   
                   {/* Accessibility badges */}
                   <div className="flex flex-wrap gap-1">
-                    {theme.accessibility === 'high-contrast' && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
-                        High Contrast
-                      </span>
-                    )}
                     {theme.accessibility === 'colorblind-safe' && (
                       <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
                         Colorblind Safe
