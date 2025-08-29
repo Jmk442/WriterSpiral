@@ -22,6 +22,7 @@ import {
   Moon,
   Sun,
   Settings,
+  X,
 } from "lucide-react";
 import { ThemeCustomizer, useTheme } from "./theme-customizer";
 
@@ -152,19 +153,18 @@ export function AccessibilityPanel({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <Card className="w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className="relative">
+          <CardTitle className="flex items-center gap-2 pr-12">
             <Accessibility className="text-purple-500" />
             Accessibility & Focus Settings
           </CardTitle>
           <Button
             onClick={onClose}
-            className="absolute top-4 right-4"
-            variant="ghost"
-            size="sm"
+            className="absolute top-3 right-3 w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center"
             data-testid="button-close-accessibility"
+            title="Close Settings"
           >
-            ×
+            <X size={16} />
           </Button>
         </CardHeader>
         <CardContent className="space-y-6">
