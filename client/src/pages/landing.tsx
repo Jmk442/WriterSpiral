@@ -155,7 +155,7 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="/app?demo=true">
-              <Button size="lg" variant="outline" className="text-lg px-8 py-4" data-testid="button-try-demo">
+              <Button size="lg" className="spiral-btn spiral-btn-outline text-lg px-8 py-4" data-testid="button-try-demo">
                 Try Demo
               </Button>
             </Link>
@@ -238,7 +238,7 @@ export default function LandingPage() {
             <div className="mt-8">
               <p className="text-sm opacity-75">
                 <Button 
-                  className="bg-white/20 hover:bg-white/30 border border-white/30 text-white text-sm"
+                  className="spiral-btn spiral-btn-ghost text-white text-sm bg-white/20 hover:bg-white/30 border border-white/30"
                   data-testid="button-accessibility-options"
                 >
                   <Accessibility size={16} className="mr-2" />
