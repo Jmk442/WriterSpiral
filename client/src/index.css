@@ -280,6 +280,69 @@
     border-bottom-right-radius: 12px;
     border-color: var(--spiral-border);
   }
+
+  /* Adaptive button styles with better contrast */
+  .adaptive-btn {
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .adaptive-btn-primary {
+    background: var(--spiral-gradient-primary);
+    color: white;
+    border: none;
+  }
+
+  .adaptive-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    color: white;
+  }
+
+  .adaptive-btn-secondary {
+    background: var(--spiral-gradient-secondary);
+    color: white;
+    border: none;
+  }
+
+  .adaptive-btn-secondary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    color: white;
+  }
+
+  .adaptive-btn-tertiary {
+    background: var(--spiral-gradient-tertiary);
+    color: white;
+    border: none;
+  }
+
+  .adaptive-btn-tertiary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    color: white;
+  }
+
+  .adaptive-btn-outline {
+    border: 2px solid var(--spiral-gradient-primary);
+    color: hsl(250, 45%, 45%);
+    background: white;
+  }
+
+  .adaptive-btn-outline:hover {
+    background: var(--spiral-gradient-primary);
+    color: white;
+  }
+
+  .adaptive-btn-ghost {
+    color: hsl(250, 45%, 45%);
+    background: transparent;
+  }
+
+  .adaptive-btn-ghost:hover {
+    background: hsl(250, 45%, 95%);
+    color: hsl(250, 45%, 35%);
+  }
 }
 
 /* Global page background */

@@ -1,6 +1,6 @@
 import { Navigation } from "@/components/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, Lightbulb, Target, Users, Zap, FileText } from "lucide-react";
+import { BookOpen, Lightbulb, Target, Users, Zap, FileText, Accessibility } from "lucide-react";
 
 export default function HowToPage() {
   const guides = [
@@ -68,6 +68,18 @@ export default function HowToPage() {
         "Look at photo albums or journals for memory triggers",
         "Ask family members about their memories",
         "Use the 'what-if' question generator for plot ideas"
+      ]
+    },
+    {
+      title: "Adaptive Writing Experience",
+      icon: Accessibility,
+      content: [
+        "Customize your visual theme (Purple, Blue, or Orange)",
+        "Enable Focus Mode to minimize distractions",
+        "Use Voice Control for hands-free dictation",
+        "Turn on Audio Feedback for typing confirmation",
+        "Set your preferred AI Assistance Level (Minimal, Moderate, or Comprehensive)",
+        "Configure break reminders for healthy writing sessions"
       ]
     }
   ];

@@ -22,7 +22,8 @@ export function Navigation() {
     { path: "/how-to", label: "How-To Guide", icon: HelpCircle },
     { path: "/inspiration", label: "Inspiration", icon: Lightbulb },
     { path: "/suggestions", label: "AI Suggestions", icon: Wand2 },
-    { path: "/mind-map", label: "Mind Map", icon: Brain },
+    { path: "/mind-map", label: "Mind Map", icon: Network },
+    { path: "/adaptive", label: "Adaptive Experience", icon: Accessibility },
   ];
 
   return (
