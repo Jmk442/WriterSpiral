@@ -231,6 +231,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reorder chapters
+  app.put("/api/chapters/reorder", async (req, res) => {
+    try {
+      const { chapterIds } = req.body;
+      
+      if (!Array.isArray(chapterIds)) {
+        return res.status(400).json({ message: "chapterIds must be an array" });
+      }
+
+      await storage.reorderChapters(DEFAULT_USER_ID, chapterIds);
+      res.json({ message: "Chapters reordered successfully" });
+    } catch (error) {
+      console.error("Reorder chapters error:", error);
+      res.status(500).json({ message: "Failed to reorder chapters" });
+    }
+  });
+
   // Import book and split into chapters
   app.post("/api/import-book", async (req, res) => {
     try {

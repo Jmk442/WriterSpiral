@@ -12,7 +12,11 @@ import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
 import { useTheme } from "@/components/theme-customizer";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface Version {
   id: string;
@@ -41,6 +45,99 @@ interface Usage {
     maxRewrites: number;
     maxVersions: number;
   };
+}
+
+// Sortable Chapter Component
+function SortableChapter({ chapter, onLoad, onComplete, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: { 
+  chapter: Chapter; 
+  onLoad: (id: string) => void;
+  onComplete: (id: string) => void;
+  onMoveUp: (id: string) => void;
+  onMoveDown: (id: string) => void;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: chapter.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center justify-between p-3 border border-purple-200 rounded-lg bg-white/60 backdrop-blur-sm ${
+        isDragging ? 'shadow-lg' : ''
+      }`}
+      data-testid={`chapter-item-${chapter.id}`}
+    >
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        <div
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing p-1 hover:bg-gray-100 rounded"
+          data-testid={`drag-handle-${chapter.id}`}
+        >
+          <GripVertical size={16} className="text-gray-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h4 className="font-medium text-sm truncate" data-testid={`text-chapter-title-${chapter.id}`}>
+            {chapter.title}
+          </h4>
+          <div className="text-xs text-gray-600 flex gap-4">
+            <span data-testid={`text-chapter-words-${chapter.id}`}>{chapter.wordCount} words</span>
+            <span data-testid={`text-chapter-status-${chapter.id}`}>{chapter.status}</span>
+          </div>
+        </div>
+      </div>
+      <div className="flex gap-1">
+        <div className="flex flex-col gap-1">
+          <button
+            onClick={() => onMoveUp(chapter.id)}
+            disabled={!canMoveUp}
+            className="px-1 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid={`button-move-up-${chapter.id}`}
+            title="Move chapter up"
+          >
+            <ArrowUp size={10} />
+          </button>
+          <button
+            onClick={() => onMoveDown(chapter.id)}
+            disabled={!canMoveDown}
+            className="px-1 py-1 bg-gray-500 text-white text-xs rounded hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid={`button-move-down-${chapter.id}`}
+            title="Move chapter down"
+          >
+            <ArrowDown size={10} />
+          </button>
+        </div>
+        <button
+          onClick={() => onLoad(chapter.id)}
+          className="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
+          data-testid={`button-load-chapter-${chapter.id}`}
+        >
+          <Play size={12} />
+        </button>
+        <button
+          onClick={() => onComplete(chapter.id)}
+          className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
+          data-testid={`button-complete-chapter-${chapter.id}`}
+        >
+          <Check size={12} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function SpiralAuthor() {
@@ -249,6 +346,80 @@ export default function SpiralAuthor() {
       });
     }
   });
+
+  // Reorder chapters mutation
+  const reorderMutation = useMutation({
+    mutationFn: async (chapterIds: string[]) => {
+      return apiRequest("PUT", "/api/chapters/reorder", { chapterIds });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/chapters"] });
+      toast({ title: "Reordered!", description: "Chapter order saved successfully" });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error", 
+        description: "Failed to save chapter order",
+        variant: "destructive" 
+      });
+    }
+  });
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      const oldIndex = chapters.findIndex((item) => item.id === active.id);
+      const newIndex = chapters.findIndex((item) => item.id === over.id);
+      
+      const newOrder = arrayMove(chapters, oldIndex, newIndex);
+      const chapterIds = newOrder.map((chapter) => chapter.id);
+      
+      // Optimistically update the cache
+      queryClient.setQueryData(["/api/chapters"], newOrder);
+      
+      // Save the new order to the server
+      reorderMutation.mutate(chapterIds);
+    }
+  };
+
+  // Manual move functions
+  const moveChapterUp = (chapterId: string) => {
+    const currentIndex = chapters.findIndex((chapter) => chapter.id === chapterId);
+    if (currentIndex > 0) {
+      const newOrder = arrayMove(chapters, currentIndex, currentIndex - 1);
+      const chapterIds = newOrder.map((chapter) => chapter.id);
+      
+      // Optimistically update the cache
+      queryClient.setQueryData(["/api/chapters"], newOrder);
+      
+      // Save the new order to the server
+      reorderMutation.mutate(chapterIds);
+    }
+  };
+
+  const moveChapterDown = (chapterId: string) => {
+    const currentIndex = chapters.findIndex((chapter) => chapter.id === chapterId);
+    if (currentIndex < chapters.length - 1) {
+      const newOrder = arrayMove(chapters, currentIndex, currentIndex + 1);
+      const chapterIds = newOrder.map((chapter) => chapter.id);
+      
+      // Optimistically update the cache
+      queryClient.setQueryData(["/api/chapters"], newOrder);
+      
+      // Save the new order to the server
+      reorderMutation.mutate(chapterIds);
+    }
+  };
 
   // AI rewrite mutation
   const rewriteMutation = useMutation({
@@ -774,35 +945,31 @@ export default function SpiralAuthor() {
                 ) : chapters.length === 0 ? (
                   <p className="text-gray-500">No chapters yet. Import a book to get started!</p>
                 ) : (
-                  <div className="space-y-3 max-h-64 overflow-y-auto">
-                    {chapters.map((chapter: Chapter) => (
-                      <div key={chapter.id} className="flex items-center justify-between p-3 border border-purple-200 rounded-lg bg-white/60 backdrop-blur-sm">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm truncate" data-testid={`text-chapter-title-${chapter.id}`}>
-                            {chapter.title}
-                          </h4>
-                          <div className="text-xs text-gray-600 flex gap-4">
-                            <span data-testid={`text-chapter-words-${chapter.id}`}>{chapter.wordCount} words</span>
-                            <span data-testid={`text-chapter-status-${chapter.id}`}>{chapter.status}</span>
-                          </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleDragEnd}
+                    >
+                      <SortableContext items={chapters.map(c => c.id)} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-3">
+                          {chapters.map((chapter: Chapter, index) => (
+                            <SortableChapter
+                              key={chapter.id}
+                              chapter={chapter}
+                              onLoad={(id) => loadChapterMutation.mutate(id)}
+                              onComplete={(id) => {
+                                toast({ title: "Chapter Complete!", description: `"${chapter.title}" marked as complete` });
+                              }}
+                              onMoveUp={moveChapterUp}
+                              onMoveDown={moveChapterDown}
+                              canMoveUp={index > 0}
+                              canMoveDown={index < chapters.length - 1}
+                            />
+                          ))}
                         </div>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => loadChapterMutation.mutate(chapter.id)}
-                            className="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
-                            data-testid={`button-load-chapter-${chapter.id}`}
-                          >
-                            <Play size={12} />
-                          </button>
-                          <button
-                            className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
-                            data-testid={`button-complete-chapter-${chapter.id}`}
-                          >
-                            <Check size={12} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      </SortableContext>
+                    </DndContext>
                   </div>
                 )}
               </CardContent>
