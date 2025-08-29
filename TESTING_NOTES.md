@@ -1,9 +1,30 @@
 # Testing Session Notes
 
+## 🎯 CURRENT PRIORITY: Complete Chapter Reordering Testing
+**Before migrating to new monorepo architecture**
+
 ## Session Information
 **Date:** [Enter date]  
 **Session #:** [Enter session number]  
-**Focus:** [What you're testing today]  
+**Focus:** Chapter Reordering Core Functionality  
+**Using:** [ ] 10-Step Fast Validation  [ ] Full Checklist
+
+---
+
+## Testing Status Summary
+
+### Core Chapter Reordering (MUST PASS before migration)
+- [ ] Full book upload works
+- [ ] Drag & drop reordering works
+- [ ] Save & reload preserves order
+- [ ] Export maintains new order
+- [ ] Content stays with correct chapters
+
+### If Core Passes, Test These:
+- [ ] Undo/Redo functionality
+- [ ] Manual move controls
+- [ ] Multi-chapter selection
+- [ ] Performance with large books
 
 ---
 
