@@ -68,14 +68,15 @@ export function AccessibilityPanel({
 
   // Load settings from localStorage on mount
   useEffect(() => {
-    const savedSettings = localStorage.getItem("spiralaccessibility-settings"); // your key name
+    const savedSettings = localStorage.getItem("spiralaccessibility-settings");
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings);
-      // <- hard-disable during beta
+      // Force disable auto-save to prevent crashes
+      parsed.autoSave = false;
       setSettings(parsed);
       onSettingsChange(parsed);
     }
-  }, [onSettingsChange]);
+  }, []); // Remove onSettingsChange dependency to prevent infinite loop
 
   // Save settings to localStorage and notify parent
   const updateSetting = (key: keyof AccessibilitySettings, value: any) => {

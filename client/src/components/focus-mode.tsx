@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -9,13 +9,16 @@ interface FocusModeProps {
   onExit: () => void;
   content: string;
   wordGoal?: number;
+  onContentChange?: (content: string) => void;
 }
 
-export function FocusMode({ isActive, onExit, content, wordGoal = 500 }: FocusModeProps) {
+export function FocusMode({ isActive, onExit, content, wordGoal = 500, onContentChange }: FocusModeProps) {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [startTime] = useState(Date.now());
   const [wordCount, setWordCount] = useState(0);
   const [showBreakReminder, setShowBreakReminder] = useState(false);
+  const [focusContent, setFocusContent] = useState(content);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!isActive) return;
@@ -36,9 +39,21 @@ export function FocusMode({ isActive, onExit, content, wordGoal = 500 }: FocusMo
   }, [isActive, startTime]);
 
   useEffect(() => {
-    const words = content.trim().split(/\s+/).filter(word => word.length > 0).length;
+    const words = focusContent.trim().split(/\s+/).filter(word => word.length > 0).length;
     setWordCount(words);
+  }, [focusContent]);
+
+  useEffect(() => {
+    setFocusContent(content);
   }, [content]);
+
+  const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newContent = e.target.value;
+    setFocusContent(newContent);
+    if (onContentChange) {
+      onContentChange(newContent);
+    }
+  };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -101,14 +116,15 @@ export function FocusMode({ isActive, onExit, content, wordGoal = 500 }: FocusMo
       {/* Main Content Area */}
       <div className="h-[calc(100vh-120px)] p-6">
         <div className="max-w-4xl mx-auto h-full">
-          {/* The actual editor will be injected here by the parent component */}
-          <div 
-            id="focus-mode-editor" 
-            className="h-full bg-white rounded-lg shadow-sm border p-8"
+          <textarea
+            ref={textareaRef}
+            value={focusContent}
+            onChange={handleContentChange}
+            placeholder="Start writing your memoir here..."
+            className="w-full h-full bg-white rounded-lg shadow-sm border p-8 resize-none outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg leading-relaxed"
             data-testid="focus-mode-editor"
-          >
-            {/* Editor content goes here */}
-          </div>
+            autoFocus
+          />
         </div>
       </div>
 

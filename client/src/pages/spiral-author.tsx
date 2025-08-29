@@ -803,6 +803,11 @@ export default function SpiralAuthor() {
           onExit={() => setFocusMode(false)}
           content={quill?.getText() || ""}
           wordGoal={500}
+          onContentChange={(newContent) => {
+            if (quill) {
+              quill.setText(newContent);
+            }
+          }}
         />
       </div>
     </div>
