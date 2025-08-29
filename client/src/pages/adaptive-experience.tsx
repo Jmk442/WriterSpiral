@@ -63,7 +63,7 @@ export default function AdaptiveExperiencePage() {
   };
 
   return (
-    <div className="spiral-container">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
         <h1>Adaptive Writing Experience</h1>
         <p>Customize your writing environment to match your unique needs and preferences</p>

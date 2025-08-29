@@ -123,7 +123,7 @@ export default function InspirationPage() {
   });
 
   return (
-    <div className="spiral-container">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
         <h1>Writing Inspiration</h1>
         <p>Spark your creativity with prompts, ideas, and character development tools</p>
