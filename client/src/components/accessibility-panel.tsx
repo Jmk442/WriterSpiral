@@ -354,24 +354,41 @@ export function AccessibilityPanel({
               </div>
 
               <div className="space-y-2">
-                <Label>Visual Theme</Label>
+                <Label>Quick Color Themes</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    onClick={() => changeTheme('mauve')}
+                    variant={currentTheme === 'mauve' ? 'default' : 'outline'}
+                    size="sm"
+                    className="h-8 text-xs"
+                  >
+                    Purple
+                  </Button>
+                  <Button
+                    onClick={() => changeTheme('calm')}
+                    variant={currentTheme === 'calm' ? 'default' : 'outline'}
+                    size="sm"
+                    className="h-8 text-xs"
+                  >
+                    Blue
+                  </Button>
+                  <Button
+                    onClick={() => changeTheme('warm')}
+                    variant={currentTheme === 'warm' ? 'default' : 'outline'}
+                    size="sm"
+                    className="h-8 text-xs"
+                  >
+                    Orange
+                  </Button>
+                </div>
                 <Button
                   onClick={() => setShowThemeCustomizer(true)}
-                  variant="outline"
-                  className="w-full justify-start gap-2"
-                  data-testid="button-open-theme-customizer"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full text-xs"
                 >
-                  <Palette size={16} />
-                  Customize Colors & Accessibility
+                  More Options...
                 </Button>
-                <p className="text-xs text-gray-500">
-                  Current: {currentTheme === 'mauve' ? 'Mauve Dreams' : 
-                           currentTheme === 'highContrast' ? 'High Contrast' :
-                           currentTheme === 'colorblindSafe' ? 'Colorblind Friendly' :
-                           currentTheme === 'calm' ? 'Calm Focus' :
-                           currentTheme === 'warm' ? 'Warm Embrace' : 
-                           currentTheme === 'darkMode' ? 'Dark Comfort' : 'Default'}
-                </p>
               </div>
 
               <div className="flex items-center justify-between">
