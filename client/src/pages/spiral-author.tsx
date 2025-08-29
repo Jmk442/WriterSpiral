@@ -368,14 +368,14 @@ export default function SpiralAuthor() {
         editor.classList.add('high-contrast');
       }
       
-      // Auto-save if enabled
-      if (settings.autoSave && quill) {
-        const autoSaveInterval = setInterval(() => {
-          saveMutation.mutate();
-        }, 30000); // Every 30 seconds
-        
-        return () => clearInterval(autoSaveInterval);
-      }
+      // Auto-save DISABLED to prevent version limit errors
+      // if (settings.autoSave && quill) {
+      //   const autoSaveInterval = setInterval(() => {
+      //     saveMutation.mutate();
+      //   }, 30000); // Every 30 seconds
+      //   
+      //   return () => clearInterval(autoSaveInterval);
+      // }
     }
     
     if (settings.focusMode) {
