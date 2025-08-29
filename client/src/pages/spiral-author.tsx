@@ -510,55 +510,83 @@ export default function SpiralAuthor() {
               />
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onClick={() => saveMutation.mutate()}
-                disabled={saveMutation.isPending}
-                className="spiral-btn spiral-btn-primary"
-                data-testid="button-save"
-              >
-                {saveMutation.isPending ? "Saving..." : "Save Version"}
-              </Button>
-              <Button
-                onClick={() => handleRewrite("accessibility")}
-                disabled={rewriteMutation.isPending}
-                className="spiral-btn spiral-btn-secondary"
-                data-testid="button-improve-accessibility"
-              >
-                {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Accessibility)"}
-              </Button>
-              <Button
-                onClick={() => handleRewrite("flow")}
-                disabled={rewriteMutation.isPending}
-                className="spiral-btn spiral-btn-secondary"
-                data-testid="button-improve-flow"
-              >
-                {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
-              </Button>
-              <Button
-                onClick={handleExport}
-                className="spiral-btn spiral-btn-success"
-                data-testid="button-export"
-              >
-                Export All
-              </Button>
-              <Button
-                onClick={isListening ? stopDictation : startDictation}
-                className={`spiral-btn ${isListening ? 'spiral-btn-danger' : 'spiral-btn-primary'}`}
-                data-testid="button-dictation"
-              >
-                {isListening ? <MicOff size={16} /> : <Mic size={16} />}
-                {isListening ? "Stop Dictation" : "🎤 Start Dictation"}
-              </Button>
-              <Button
-                onClick={speakText}
-                className={`spiral-btn ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-secondary'}`}
-                data-testid="button-speak"
-              >
-                {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                {isSpeaking ? "Stop Speaking" : "🔊 Speak Text"}
-              </Button>
+            {/* Action Buttons - Organized Sections */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Save & Export */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Save & Export</h4>
+                <div className="space-y-2">
+                  <Button
+                    onClick={() => saveMutation.mutate()}
+                    disabled={saveMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-primary"
+                    data-testid="button-save"
+                    title="Save your current work as a version"
+                  >
+                    {saveMutation.isPending ? "Saving..." : "Save Version"}
+                  </Button>
+                  <Button
+                    onClick={handleExport}
+                    className="w-full spiral-btn spiral-btn-success"
+                    data-testid="button-export"
+                    title="Export all your work to a file"
+                  >
+                    Export All
+                  </Button>
+                </div>
+              </div>
+
+              {/* AI Tools */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">AI Assistance</h4>
+                <div className="space-y-2">
+                  <Button
+                    onClick={() => handleRewrite("accessibility")}
+                    disabled={rewriteMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-secondary"
+                    data-testid="button-improve-accessibility"
+                    title="Make your text clearer and easier to read"
+                  >
+                    <Wand2 size={16} />
+                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Clarity)"}
+                  </Button>
+                  <Button
+                    onClick={() => handleRewrite("flow")}
+                    disabled={rewriteMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-secondary"
+                    data-testid="button-improve-flow"
+                    title="Improve the flow and structure of your writing"
+                  >
+                    <Wand2 size={16} />
+                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Voice Tools */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Voice Features</h4>
+                <div className="space-y-2">
+                  <Button
+                    onClick={isListening ? stopDictation : startDictation}
+                    className={`w-full spiral-btn ${isListening ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
+                    data-testid="button-dictation"
+                    title="Speak to write - converts your voice to text"
+                  >
+                    {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                    {isListening ? "Stop Dictation" : "Start Dictation"}
+                  </Button>
+                  <Button
+                    onClick={speakText}
+                    className={`w-full spiral-btn ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
+                    data-testid="button-speak"
+                    title="Listen to your writing - reads your text aloud"
+                  >
+                    {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                    {isSpeaking ? "Stop Speaking" : "Speak Text"}
+                  </Button>
+                </div>
+              </div>
             </div>
 
             {/* Voice Status */}
@@ -578,39 +606,43 @@ export default function SpiralAuthor() {
               </div>
             )}
 
-            {/* Write from Scratch Section */}
-            <Card>
+            {/* Quick Actions */}
+            <Card className="bg-white/80 backdrop-blur-sm border border-purple-200">
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold mb-4">✍️ Write from Scratch</h3>
-                <div className="flex flex-wrap gap-3">
+                <h3 className="text-lg font-semibold mb-4">✍️ Quick Actions</h3>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                   <Button
                     onClick={createNewChapter}
                     className="spiral-btn spiral-btn-primary"
                     data-testid="button-new-chapter"
+                    title="Save current text as a new chapter"
                   >
                     <Plus size={16} />
                     New Chapter
                   </Button>
                   <Button
                     onClick={clearEditor}
-                    className="spiral-btn spiral-btn-secondary"
+                    className="spiral-btn spiral-btn-outline"
                     data-testid="button-clear-editor"
+                    title="Clear all text to start fresh"
                   >
                     <RotateCcw size={16} />
                     Clear Editor
                   </Button>
                   <Button
                     onClick={openAIAssistant}
-                    className="spiral-btn spiral-btn-warning"
+                    className="spiral-btn spiral-btn-secondary"
                     data-testid="button-ai-assistant"
+                    title="Get AI help with your writing"
                   >
                     <Wand2 size={16} />
                     AI Assistant
                   </Button>
                   <Button
                     onClick={() => setShowAccessibilityPanel(true)}
-                    className="spiral-btn spiral-btn-secondary"
+                    className="spiral-btn spiral-btn-tertiary"
                     data-testid="button-accessibility"
+                    title="Adjust settings for better writing experience"
                   >
                     <Accessibility size={16} />
                     Accessibility
@@ -619,6 +651,7 @@ export default function SpiralAuthor() {
                     onClick={() => setFocusMode(true)}
                     className="spiral-btn spiral-btn-tertiary"
                     data-testid="button-focus-mode"
+                    title="Enter distraction-free writing mode"
                   >
                     <Focus size={16} />
                     Focus Mode
