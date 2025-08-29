@@ -228,6 +228,13 @@ export function useTheme() {
     root.style.setProperty('--spiral-gradient-primary', theme.primary);
     root.style.setProperty('--spiral-gradient-secondary', theme.secondary);
 
+    // Add theme class to body for specific theme overrides
+    const body = document.body;
+    // Remove all existing theme classes
+    body.classList.remove('theme-mauve', 'theme-purple', 'theme-highContrast', 'theme-colorblindSafe', 'theme-calm', 'theme-warm', 'theme-darkMode');
+    // Add current theme class
+    body.classList.add(`theme-${themeKey}`);
+
     // Update body background
     const bodyBefore = document.querySelector('body');
     if (bodyBefore) {

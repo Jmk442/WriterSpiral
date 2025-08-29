@@ -181,6 +181,45 @@
     background: var(--spiral-gradient-danger);
     color: white;
   }
+  
+  .spiral-btn-outline {
+    background: transparent !important;
+    border: 2px solid var(--spiral-gradient-primary) !important;
+    color: var(--spiral-text-color, #333) !important;
+  }
+  
+  .spiral-btn-outline:hover {
+    background: var(--spiral-gradient-primary) !important;
+    color: white !important;
+  }
+
+/* Calm theme button fixes - ensure text is visible */
+.theme-calm .spiral-btn,
+.theme-calm .spiral-btn-primary,
+.theme-calm .spiral-btn-secondary,
+.theme-calm .spiral-btn-tertiary,
+body.theme-calm .spiral-btn,
+body.theme-calm .spiral-btn-primary,
+body.theme-calm .spiral-btn-secondary,
+body.theme-calm .spiral-btn-tertiary {
+  color: #1a3d35 !important; /* Very dark green text for maximum contrast */
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9) !important; /* Strong white text shadow */
+  font-weight: 700 !important; /* Very bold text */
+  border: 1px solid #1a3d35 !important; /* Dark border for definition */
+}
+
+.theme-calm .spiral-btn:hover,
+.theme-calm .spiral-btn-primary:hover,
+.theme-calm .spiral-btn-secondary:hover,
+.theme-calm .spiral-btn-tertiary:hover,
+body.theme-calm .spiral-btn:hover,
+body.theme-calm .spiral-btn-primary:hover,
+body.theme-calm .spiral-btn-secondary:hover,
+body.theme-calm .spiral-btn-tertiary:hover {
+  color: white !important; /* White text on hover */
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7) !important; /* Strong dark shadow on hover */
+  background: linear-gradient(135deg, #1a3d35 0%, #2d5a4d 100%) !important; /* Dark background on hover */
+}
 
   .spiral-sidebar {
     background: var(--spiral-sidebar-bg);
