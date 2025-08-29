@@ -1,0 +1,89 @@
+That’s solid, Johno — you’ve already written a **tester-grade QA checklist**. What you need now is a **“Replit-friendly test script prompt”** so Ghostwriter knows *why* you’re keeping the old Spiral Author around and *what* exactly you (and testers) are validating before porting features.
+
+Here’s how you can frame it for Replit:
+
+---
+
+# Prompt for Replit — Test First, Then Scaffold
+
+We are **not throwing away the current Spiral Author app yet**. The primary goal right now is to **finish testing the Chapter Reordering System** before migrating into the new two-app monorepo (Spiral Journal + Author Companion).
+
+## Testing Checklist to Keep in Mind
+
+🎯 **PRIMARY GOAL**: Chapter Reordering System
+
+* Upload full book (verify chapters preserved, sidebar populated, titles intact).
+* Reorder chapters (drag/drop, manual controls, move to top/bottom, insert between).
+* Confirm numbering, grouping, deletion, duplication handling.
+* Verify **content integrity** after reorder (text sticks with the right chapter).
+* Export: check new chapter order preserved.
+* Version history: confirm it saves reordering changes.
+
+🎨 **Accessibility & Themes**
+
+* Test each theme (Mauve, Purple, High Contrast, Colorblind Safe, Calm, Warm, Dark).
+* Accessibility panel: Focus Mode, large text, voice controls, settings persistence.
+
+🤖 **AI Features**
+
+* Rewrite quality (dialogue, narrative).
+* Usage limits (track rewrites, reset monthly).
+
+💾 **Save & Export**
+
+* Manual save works, auto-save disabled.
+* Export quality/metadata intact.
+* Version control: snapshots, restoration.
+
+🎙️ **Voice Features**
+
+* Voice commands (different accents, accuracy).
+
+🖥️ **Interface Stability**
+
+* Focus Mode editor doesn’t blank out.
+* Button groups functional and clear.
+* Mobile responsive layout.
+* Error handling graceful.
+
+📱 **Cross-Platform**
+
+* Chrome, Firefox, Safari, Edge.
+* Mobile touch interactions smooth.
+
+🚀 **Performance**
+
+* Handles large books without lag.
+* No crashes in long sessions.
+
+🔄 **End-to-End Workflow**
+
+* Upload → Reorder → Edit → Export.
+* Rewrite → Accept → Save.
+* Accessibility flows work.
+* Version management tested.
+
+---
+
+## Replit Task
+
+1. **Keep the current Spiral Author live for this QA testing.** Don’t refactor it yet.
+
+2. Provide a **Test Session Notes file template** inside the repo (`TESTING_NOTES.md`) where testers can log:
+
+   * Session info (date, focus)
+   * Observations (good & bad)
+   * Bugs/issues
+   * Things that worked well
+   * Ideas/improvements
+   * Next session focus
+
+3. Once chapter reordering and related features are confirmed or fail-logged, we will **migrate proven components** (editor, TTS, accessibility panel) into the new monorepo structure.
+
+---
+
+This way, Replit “knows” you’re in **Option C (test first)** mode while it scaffolds toward **Option A (fresh start monorepo)**.
+
+---
+
+Do you want me to compress your giant checklist into a **10-step “minimum pass/fail test”** for fast validation, alongside the full QA doc you already wrote? That’d make it easier for you or a friend to blitz through without reading the whole wall of text.
