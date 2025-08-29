@@ -28,10 +28,10 @@ export const themePresets = {
     accessibility: "standard"
   },
   
-  // Vision-friendly option
+  // Green/Red sensitive option
   colorblindSafe: {
-    name: "Vision Friendly",
-    description: "Blue and orange tones safe for most color vision types",
+    name: "Green & Red Sensitive",
+    description: "Blue and orange tones for green and red sensitivity",
     background: "linear-gradient(135deg, hsl(210, 25%, 95%) 0%, hsl(220, 30%, 92%) 50%, hsl(230, 35%, 89%) 100%)",
     header: "linear-gradient(135deg, hsl(210, 25%, 85%) 0%, hsl(230, 35%, 79%) 100%)",
     primary: "linear-gradient(135deg, hsl(210, 100%, 70%) 0%, hsl(220, 90%, 65%) 100%)",
@@ -155,8 +155,8 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
                   {/* Accessibility badges */}
                   <div className="flex flex-wrap gap-1">
                     {theme.accessibility === 'colorblind-safe' && (
-                      <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
-                        Vision Friendly
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
+                        Green & Red Sensitive
                       </span>
                     )}
                     {theme.accessibility === 'calming' && (
@@ -187,7 +187,7 @@ export function ThemeCustomizer({ isOpen, onClose, currentTheme, onThemeChange }
           <div className="mt-6 p-4 bg-blue-50 rounded-lg">
             <h4 className="font-semibold text-sm mb-2">Accessibility Features</h4>
             <ul className="text-xs text-gray-600 space-y-1">
-              <li>• <strong>Vision Friendly:</strong> Uses blue/orange combinations safe for most color vision types</li>
+              <li>• <strong>Green & Red Sensitive:</strong> Uses blue/orange combinations for green and red sensitivity</li>
               <li>• <strong>Calming:</strong> Soft colors to reduce visual stress and anxiety</li>
               <li>• <strong>Dark Mode:</strong> Reduces eye strain and light sensitivity</li>
             </ul>
