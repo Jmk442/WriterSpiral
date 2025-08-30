@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -58,17 +59,29 @@ export function Navigation() {
 export function AIAssistant({ 
   isOpen, 
   onClose, 
-  context = ""
+  context = "",
+  onCustomPrompt
 }: { 
   isOpen: boolean; 
   onClose: () => void;
   context?: string;
+  onCustomPrompt?: (prompt: string) => void;
 }) {
+  const [customPrompt, setCustomPrompt] = useState("");
+
   if (!isOpen) return null;
+
+  const handleCustomPromptSubmit = () => {
+    if (customPrompt.trim() && onCustomPrompt) {
+      onCustomPrompt(customPrompt.trim());
+      setCustomPrompt("");
+      onClose();
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <Card className="w-full max-w-2xl max-h-[80vh] overflow-hidden">
+      <Card className="w-full max-w-2xl max-h-[80vh] overflow-auto">
         <CardContent className="p-6">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-xl font-semibold flex items-center gap-2">
@@ -86,6 +99,29 @@ export function AIAssistant({
               <p className="text-sm text-gray-600">
                 {context ? `Analyzing: "${context.slice(0, 100)}..."` : "No content selected for analysis"}
               </p>
+            </div>
+            
+            {/* Custom Prompt Box */}
+            <div className="bg-purple-50 p-4 rounded-lg border-2 border-purple-200">
+              <h4 className="font-medium mb-3 text-purple-800">✍️ Custom Prompt</h4>
+              <div className="space-y-3">
+                <textarea
+                  value={customPrompt}
+                  onChange={(e) => setCustomPrompt(e.target.value)}
+                  placeholder="Enter your custom writing instruction... (e.g., 'Replace bullet points with full sentences' or 'Make this more dramatic and emotional')"
+                  className="w-full p-3 border border-purple-300 rounded-lg text-sm resize-none"
+                  rows={3}
+                  data-testid="textarea-custom-prompt"
+                />
+                <Button 
+                  onClick={handleCustomPromptSubmit}
+                  disabled={!customPrompt.trim()}
+                  className="w-full spiral-btn spiral-btn-primary"
+                  data-testid="button-submit-custom-prompt"
+                >
+                  Apply Custom Prompt to Content
+                </Button>
+              </div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

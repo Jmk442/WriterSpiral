@@ -170,7 +170,8 @@ export default function SpiralAuthor() {
       "Improve the dialogue to sound more natural and authentic", 
       "Add more sensory details to help readers visualize the scene",
       "Enhance the pacing to build more tension and interest",
-      "Strengthen the emotional impact of this memory"
+      "Strengthen the emotional impact of this memory",
+      "Create a compelling summary of this chapter that highlights key events and themes"
     ],
     "character": [
       "Develop the personalities of the people in this story more deeply",
@@ -1227,7 +1228,7 @@ export default function SpiralAuthor() {
                 ) : chapters.length === 0 ? (
                   <p className="text-gray-500">No chapters yet. Import a book to get started!</p>
                 ) : (
-                  <div className="max-h-64 overflow-y-auto">
+                  <div className="max-h-96 overflow-y-auto">
                     <DndContext
                       sensors={sensors}
                       collisionDetection={closestCenter}
@@ -1264,6 +1265,7 @@ export default function SpiralAuthor() {
           isOpen={showAIAssistant}
           onClose={() => setShowAIAssistant(false)}
           context={selectedText}
+          onCustomPrompt={(prompt) => executePrompt(prompt)}
         />
         
         {/* Reading Level Checker */}
