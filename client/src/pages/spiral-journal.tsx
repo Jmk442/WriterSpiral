@@ -37,6 +37,8 @@ export default function SpiralJournal() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [mood, setMood] = useState("");
+  const [customMood, setCustomMood] = useState("");
+  const [showCustomMood, setShowCustomMood] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
   const [entries, setEntries] = useState<JournalEntry[]>([]);
@@ -80,6 +82,8 @@ export default function SpiralJournal() {
     setTitle("");
     setContent("");
     setMood("");
+    setCustomMood("");
+    setShowCustomMood(false);
     setTags([]);
   };
 
@@ -88,7 +92,22 @@ export default function SpiralJournal() {
     if (entry) {
       setTitle(entry.title);
       setContent(entry.content);
-      setMood(entry.mood || "");
+      const entryMood = entry.mood || "";
+      // Check if mood is one of the preset options
+      const isPresetMood = moodOptions.some(option => option.value === entryMood && option.value !== "custom");
+      if (isPresetMood) {
+        setMood(entryMood);
+        setShowCustomMood(false);
+        setCustomMood("");
+      } else if (entryMood) {
+        setMood(entryMood);
+        setCustomMood(entryMood);
+        setShowCustomMood(true);
+      } else {
+        setMood("");
+        setCustomMood("");
+        setShowCustomMood(false);
+      }
       setTags(entry.tags);
       setSelectedEntry(entryId);
     }
@@ -141,6 +160,7 @@ export default function SpiralJournal() {
     { value: "overwhelmed", label: "😰 Overwhelmed", color: "orange" },
     { value: "sad", label: "😢 Sad", color: "blue" },
     { value: "angry", label: "😠 Angry", color: "red" },
+    { value: "custom", label: "✏️ Write your own feeling...", color: "purple" },
   ];
 
   return (
@@ -178,8 +198,17 @@ export default function SpiralJournal() {
                   {/* Mood Selector */}
                   <div className="mb-4">
                     <select
-                      value={mood}
-                      onChange={(e) => setMood(e.target.value)}
+                      value={mood === "custom" ? "custom" : mood}
+                      onChange={(e) => {
+                        if (e.target.value === "custom") {
+                          setShowCustomMood(true);
+                          setMood("");
+                        } else {
+                          setShowCustomMood(false);
+                          setMood(e.target.value);
+                          setCustomMood("");
+                        }
+                      }}
                       className="w-full p-3 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       data-testid="select-mood"
                     >
@@ -189,6 +218,27 @@ export default function SpiralJournal() {
                         </option>
                       ))}
                     </select>
+                    
+                    {/* Custom Mood Input */}
+                    {showCustomMood && (
+                      <div className="mt-3">
+                        <input
+                          type="text"
+                          value={customMood}
+                          onChange={(e) => {
+                            setCustomMood(e.target.value);
+                            setMood(e.target.value);
+                          }}
+                          placeholder="Describe how you're feeling in your own words..."
+                          className="w-full p-3 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          data-testid="input-custom-mood"
+                          autoFocus
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Express your feelings however feels right to you
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   {/* Main Content Area */}
