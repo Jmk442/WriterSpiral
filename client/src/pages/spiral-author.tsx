@@ -20,7 +20,7 @@ import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
 import { useTheme } from "@/components/theme-customizer";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown, Save, Download, Type, AlignLeft, AlignCenter, Bold, Italic, List, Quote, Zap, Radio, BookOpen, Lightbulb, Brain } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown, Save, Download, Type, AlignLeft, AlignCenter, Bold, Italic, List, Quote, Zap, Radio, BookOpen, Lightbulb, Brain, Settings } from "lucide-react";
 import { Link } from "wouter";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -1208,14 +1208,25 @@ export default function SpiralAuthor() {
                     onChange={(e) => setBookContent(e.target.value)}
                     data-testid="textarea-import"
                   />
-                  <Button
-                    onClick={() => importMutation.mutate(bookContent)}
-                    disabled={importMutation.isPending || !bookContent.trim()}
-                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium disabled:opacity-50"
-                    data-testid="button-import"
-                  >
-                    {importMutation.isPending ? "Importing..." : "Import & Split Chapters"}
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button
+                      onClick={() => importMutation.mutate(bookContent)}
+                      disabled={importMutation.isPending || !bookContent.trim()}
+                      className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium disabled:opacity-50"
+                      data-testid="button-import"
+                    >
+                      {importMutation.isPending ? "Importing..." : "Import & Split Chapters"}
+                    </Button>
+                    <Button
+                      onClick={() => window.location.href = '/chapter-manager'}
+                      variant="outline"
+                      className="border-blue-200 text-blue-700 hover:bg-blue-50"
+                      data-testid="button-chapter-manager"
+                    >
+                      <Settings size={16} className="mr-2" />
+                      Chapter Manager
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
