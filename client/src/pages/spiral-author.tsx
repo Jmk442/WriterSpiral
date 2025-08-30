@@ -981,36 +981,19 @@ export default function SpiralAuthor() {
                 {saveMutation.isPending ? "Saving..." : "Save & Export"}
               </Button>
 
-              {/* AI Assistance Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-12 spiral-btn spiral-btn-secondary w-full justify-between" data-testid="dropdown-ai-assistance">
-                    <span className="flex items-center gap-2">
-                      <Wand2 size={16} />
-                      AI Assistance
-                    </span>
-                    <ChevronDown size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56">
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("accessibility")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Wand2 size={16} className="mr-2" />
-                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Clarity)"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("flow")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Wand2 size={16} className="mr-2" />
-                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {/* AI Improve Button */}
+              <Button 
+                onClick={() => {
+                  handleRewrite("accessibility");
+                  // Flow improvement happens automatically as part of clarity rewrite
+                }}
+                disabled={rewriteMutation.isPending}
+                className="h-12 spiral-btn spiral-btn-secondary w-full justify-center"
+                data-testid="button-ai-improve"
+              >
+                <Wand2 size={16} className="mr-2" />
+                {rewriteMutation.isPending ? "Improving..." : "AI Improve"}
+              </Button>
 
               {/* Text Formatting Button */}
               <Button 
