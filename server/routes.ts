@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertVersionSchema, insertChapterSchema } from "@shared/schema";
+import { insertVersionSchema, insertChapterSchema, insertStoryCharacterSchema, insertStoryMemorySchema } from "@shared/schema";
 import OpenAI from "openai";
 
 const openai = new OpenAI({ 
@@ -445,6 +445,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(exportContent);
     } catch (error) {
       res.status(500).json({ message: "Failed to export content" });
+    }
+  });
+
+  // Story Characters API
+  app.get("/api/characters", async (req, res) => {
+    try {
+      const characters = await storage.getStoryCharacters(DEFAULT_USER_ID);
+      res.json(characters);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch characters" });
+    }
+  });
+
+  app.post("/api/characters", async (req, res) => {
+    try {
+      const data = insertStoryCharacterSchema.parse({
+        ...req.body,
+        userId: DEFAULT_USER_ID
+      });
+      const character = await storage.createStoryCharacter(data);
+      res.json(character);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid character data" });
+    }
+  });
+
+  app.put("/api/characters/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      updates.updatedAt = new Date();
+      
+      const character = await storage.updateStoryCharacter(id, updates);
+      if (!character) {
+        return res.status(404).json({ message: "Character not found" });
+      }
+      res.json(character);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update character" });
+    }
+  });
+
+  app.delete("/api/characters/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteStoryCharacter(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Character not found" });
+      }
+      res.json({ message: "Character deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete character" });
+    }
+  });
+
+  // Story Memories API
+  app.get("/api/memories", async (req, res) => {
+    try {
+      const memories = await storage.getStoryMemories(DEFAULT_USER_ID);
+      res.json(memories);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch memories" });
+    }
+  });
+
+  app.post("/api/memories", async (req, res) => {
+    try {
+      const data = insertStoryMemorySchema.parse({
+        ...req.body,
+        userId: DEFAULT_USER_ID
+      });
+      const memory = await storage.createStoryMemory(data);
+      res.json(memory);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid memory data" });
+    }
+  });
+
+  app.put("/api/memories/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      updates.updatedAt = new Date();
+      
+      const memory = await storage.updateStoryMemory(id, updates);
+      if (!memory) {
+        return res.status(404).json({ message: "Memory not found" });
+      }
+      res.json(memory);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update memory" });
+    }
+  });
+
+  app.delete("/api/memories/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteStoryMemory(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Memory not found" });
+      }
+      res.json({ message: "Memory deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete memory" });
     }
   });
 

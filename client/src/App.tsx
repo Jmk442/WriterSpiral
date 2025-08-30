@@ -10,6 +10,7 @@ import InspirationPage from "@/pages/inspiration";
 import SuggestionsPage from "@/pages/suggestions";
 import MindMapPage from "@/pages/mind-map";
 import AdaptiveExperiencePage from "@/pages/adaptive-experience";
+import StoryDevelopmentPage from "@/pages/story-development";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/suggestions" component={SuggestionsPage} />
       <Route path="/mind-map" component={MindMapPage} />
       <Route path="/adaptive" component={AdaptiveExperiencePage} />
+      <Route path="/story-development" component={StoryDevelopmentPage} />
       <Route component={NotFound} />
     </Switch>
   );

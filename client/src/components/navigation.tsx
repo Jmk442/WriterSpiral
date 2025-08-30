@@ -12,7 +12,8 @@ import {
   Network,
   Brain,
   Accessibility,
-  Focus
+  Focus,
+  Users
 } from "lucide-react";
 
 export function Navigation() {
@@ -20,6 +21,7 @@ export function Navigation() {
 
   const navItems = [
     { path: "/app", label: "Editor", icon: Home },
+    { path: "/story-development", label: "Story Development", icon: Users },
     { path: "/how-to", label: "How-To Guide", icon: HelpCircle },
     { path: "/inspiration", label: "Inspiration", icon: Lightbulb },
     { path: "/suggestions", label: "AI Suggestions", icon: Wand2 },

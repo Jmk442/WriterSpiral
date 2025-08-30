@@ -50,6 +50,33 @@ export const chapterLogs = pgTable("chapter_logs", {
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
+export const storyCharacters = pgTable("story_characters", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  name: text("name").notNull(),
+  relationship: text("relationship").notNull(),
+  description: text("description").notNull().default(""),
+  personality: text("personality").notNull().default(""),
+  memories: text("memories").notNull().default(""),
+  significance: text("significance").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const storyMemories = pgTable("story_memories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  title: text("title").notNull(),
+  type: text("type").notNull().default("experience"), // "place", "time", "experience", "person"
+  description: text("description").notNull(),
+  details: text("details").notNull().default(""),
+  emotions: text("emotions").notNull().default(""),
+  significance: text("significance").notNull().default(""),
+  quickNotes: text("quick_notes").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -75,6 +102,18 @@ export const insertChapterLogSchema = createInsertSchema(chapterLogs).omit({
   timestamp: true,
 });
 
+export const insertStoryCharacterSchema = createInsertSchema(storyCharacters).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStoryMemorySchema = createInsertSchema(storyMemories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertVersion = z.infer<typeof insertVersionSchema>;
@@ -85,3 +124,7 @@ export type InsertUsage = z.infer<typeof insertUsageSchema>;
 export type Usage = typeof usage.$inferSelect;
 export type InsertChapterLog = z.infer<typeof insertChapterLogSchema>;
 export type ChapterLog = typeof chapterLogs.$inferSelect;
+export type InsertStoryCharacter = z.infer<typeof insertStoryCharacterSchema>;
+export type StoryCharacter = typeof storyCharacters.$inferSelect;
+export type InsertStoryMemory = z.infer<typeof insertStoryMemorySchema>;
+export type StoryMemory = typeof storyMemories.$inferSelect;

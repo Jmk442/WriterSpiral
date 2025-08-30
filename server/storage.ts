@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Version, type InsertVersion, type Chapter, type InsertChapter, type Usage, type InsertUsage, type ChapterLog, type InsertChapterLog } from "@shared/schema";
+import { type User, type InsertUser, type Version, type InsertVersion, type Chapter, type InsertChapter, type Usage, type InsertUsage, type ChapterLog, type InsertChapterLog, type StoryCharacter, type InsertStoryCharacter, type StoryMemory, type InsertStoryMemory } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -23,6 +23,18 @@ export interface IStorage {
   
   createChapterLog(log: InsertChapterLog): Promise<ChapterLog>;
   getChapterLogs(userId: string): Promise<ChapterLog[]>;
+  
+  getStoryCharacters(userId: string): Promise<StoryCharacter[]>;
+  getStoryCharacter(id: string): Promise<StoryCharacter | undefined>;
+  createStoryCharacter(character: InsertStoryCharacter): Promise<StoryCharacter>;
+  updateStoryCharacter(id: string, updates: Partial<StoryCharacter>): Promise<StoryCharacter | undefined>;
+  deleteStoryCharacter(id: string): Promise<boolean>;
+  
+  getStoryMemories(userId: string): Promise<StoryMemory[]>;
+  getStoryMemory(id: string): Promise<StoryMemory | undefined>;
+  createStoryMemory(memory: InsertStoryMemory): Promise<StoryMemory>;
+  updateStoryMemory(id: string, updates: Partial<StoryMemory>): Promise<StoryMemory | undefined>;
+  deleteStoryMemory(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -31,6 +43,8 @@ export class MemStorage implements IStorage {
   private chapters: Map<string, Chapter>;
   private usage: Map<string, Usage>;
   private chapterLogs: Map<string, ChapterLog>;
+  private storyCharacters: Map<string, StoryCharacter>;
+  private storyMemories: Map<string, StoryMemory>;
 
   constructor() {
     this.users = new Map();
@@ -38,6 +52,8 @@ export class MemStorage implements IStorage {
     this.chapters = new Map();
     this.usage = new Map();
     this.chapterLogs = new Map();
+    this.storyCharacters = new Map();
+    this.storyMemories = new Map();
     
     // Create default user for demo
     const defaultUser: User = {
@@ -214,8 +230,13 @@ export class MemStorage implements IStorage {
   async createChapterLog(log: InsertChapterLog): Promise<ChapterLog> {
     const id = randomUUID();
     const newLog: ChapterLog = {
-      ...log,
       id,
+      userId: log.userId || null,
+      action: log.action,
+      chapterId: log.chapterId || null,
+      oldPosition: log.oldPosition || null,
+      newPosition: log.newPosition || null,
+      details: log.details || null,
       timestamp: new Date()
     };
     this.chapterLogs.set(id, newLog);
@@ -226,6 +247,101 @@ export class MemStorage implements IStorage {
     return Array.from(this.chapterLogs.values())
       .filter(log => log.userId === userId)
       .sort((a, b) => (b.timestamp?.getTime() || 0) - (a.timestamp?.getTime() || 0));
+  }
+
+  // Story Characters
+  async getStoryCharacters(userId: string): Promise<StoryCharacter[]> {
+    return Array.from(this.storyCharacters.values())
+      .filter(character => character.userId === userId)
+      .sort((a, b) => (b.updatedAt?.getTime() || 0) - (a.updatedAt?.getTime() || 0));
+  }
+
+  async getStoryCharacter(id: string): Promise<StoryCharacter | undefined> {
+    return this.storyCharacters.get(id);
+  }
+
+  async createStoryCharacter(insertCharacter: InsertStoryCharacter): Promise<StoryCharacter> {
+    const id = randomUUID();
+    const now = new Date();
+    const character: StoryCharacter = {
+      id,
+      userId: insertCharacter.userId || null,
+      name: insertCharacter.name,
+      relationship: insertCharacter.relationship,
+      description: insertCharacter.description || "",
+      personality: insertCharacter.personality || "",
+      memories: insertCharacter.memories || "",
+      significance: insertCharacter.significance || "",
+      createdAt: now,
+      updatedAt: now
+    };
+    this.storyCharacters.set(id, character);
+    return character;
+  }
+
+  async updateStoryCharacter(id: string, updates: Partial<StoryCharacter>): Promise<StoryCharacter | undefined> {
+    const character = this.storyCharacters.get(id);
+    if (!character) return undefined;
+    
+    const updated: StoryCharacter = {
+      ...character,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.storyCharacters.set(id, updated);
+    return updated;
+  }
+
+  async deleteStoryCharacter(id: string): Promise<boolean> {
+    return this.storyCharacters.delete(id);
+  }
+
+  // Story Memories
+  async getStoryMemories(userId: string): Promise<StoryMemory[]> {
+    return Array.from(this.storyMemories.values())
+      .filter(memory => memory.userId === userId)
+      .sort((a, b) => (b.updatedAt?.getTime() || 0) - (a.updatedAt?.getTime() || 0));
+  }
+
+  async getStoryMemory(id: string): Promise<StoryMemory | undefined> {
+    return this.storyMemories.get(id);
+  }
+
+  async createStoryMemory(insertMemory: InsertStoryMemory): Promise<StoryMemory> {
+    const id = randomUUID();
+    const now = new Date();
+    const memory: StoryMemory = {
+      id,
+      userId: insertMemory.userId || null,
+      title: insertMemory.title,
+      type: insertMemory.type || "experience",
+      description: insertMemory.description,
+      details: insertMemory.details || "",
+      emotions: insertMemory.emotions || "",
+      significance: insertMemory.significance || "",
+      quickNotes: insertMemory.quickNotes || "",
+      createdAt: now,
+      updatedAt: now
+    };
+    this.storyMemories.set(id, memory);
+    return memory;
+  }
+
+  async updateStoryMemory(id: string, updates: Partial<StoryMemory>): Promise<StoryMemory | undefined> {
+    const memory = this.storyMemories.get(id);
+    if (!memory) return undefined;
+    
+    const updated: StoryMemory = {
+      ...memory,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.storyMemories.set(id, updated);
+    return updated;
+  }
+
+  async deleteStoryMemory(id: string): Promise<boolean> {
+    return this.storyMemories.delete(id);
   }
 }
 
