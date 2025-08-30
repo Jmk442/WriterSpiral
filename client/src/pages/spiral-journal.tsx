@@ -249,6 +249,15 @@ export default function SpiralJournal() {
                     )}
                   </div>
 
+                  {/* Breathing Reminder */}
+                  <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-lg">
+                    <p className="text-sm text-gray-700 text-center">
+                      💙 Before you begin writing, take at least one deep, intentional breath. 
+                      <br />
+                      <span className="text-xs text-gray-600">You deserve this moment of peace and presence.</span>
+                    </p>
+                  </div>
+
                   {/* Main Content Area */}
                   <div className="mb-4">
                     <textarea
