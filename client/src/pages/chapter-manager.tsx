@@ -208,7 +208,7 @@ export default function ChapterManager() {
 
   // Mutations
   const loadChapterMutation = useMutation({
-    mutationFn: (chapterId: string) => apiRequest(`/api/chapters/${chapterId}/load`, 'POST'),
+    mutationFn: (chapterId: string) => apiRequest('POST', `/api/chapters/${chapterId}/load`),
     onSuccess: () => {
       toast({ title: "Chapter Loaded!", description: "Chapter content loaded into editor" });
     }
@@ -216,21 +216,21 @@ export default function ChapterManager() {
 
   const analyzeChapterMutation = useMutation({
     mutationFn: ({ chapterId, analysisType }: { chapterId: string; analysisType: string }) => 
-      apiRequest(`/api/chapters/${chapterId}/analyze`, 'POST', { analysisType }),
+      apiRequest('POST', `/api/chapters/${chapterId}/analyze`, { analysisType }),
     onSuccess: () => {
       toast({ title: "Analysis Complete!", description: "Chapter analysis has been generated" });
     }
   });
 
   const extractChapterMutation = useMutation({
-    mutationFn: (chapterId: string) => apiRequest(`/api/chapters/${chapterId}/extract`, 'POST'),
+    mutationFn: (chapterId: string) => apiRequest('POST', `/api/chapters/${chapterId}/extract`),
     onSuccess: () => {
       toast({ title: "Extraction Complete!", description: "Characters and memories extracted to Story Development" });
     }
   });
 
   const extractAllChaptersMutation = useMutation({
-    mutationFn: () => apiRequest('/api/chapters/extract-all', 'POST'),
+    mutationFn: () => apiRequest('POST', '/api/chapters/extract-all'),
     onSuccess: () => {
       toast({ title: "Bulk Extraction Complete!", description: "All chapters processed for Story Development" });
     }
