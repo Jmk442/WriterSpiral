@@ -158,6 +158,7 @@ export default function SpiralAuthor() {
   const [quill, setQuill] = useState<any>(null);
   const [currentRewrite, setCurrentRewrite] = useState<string>("");
   const [isComparing, setIsComparing] = useState(false);
+  const [chapterAnalysis, setChapterAnalysis] = useState<{title: string, analysis: string} | null>(null);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
   const [selectedText, setSelectedText] = useState("");
   const [showPromptBank, setShowPromptBank] = useState(false);
@@ -506,9 +507,11 @@ export default function SpiralAuthor() {
         title: "Chapter Analysis Complete!", 
         description: `Analysis ready for "${data.chapterTitle}"` 
       });
-      // For now, just show the analysis in the current rewrite area
-      setCurrentRewrite(data.analysis);
-      setIsComparing(true);
+      // Show analysis in dedicated chapter analysis area
+      setChapterAnalysis({
+        title: data.chapterTitle,
+        analysis: data.analysis
+      });
     },
     onError: () => {
       toast({ 
@@ -1072,6 +1075,47 @@ export default function SpiralAuthor() {
                   <br/>• Press Ctrl+C (or Cmd+C on Mac) to copy the selected text
                   <br/>• Click in the editor above and paste with Ctrl+V
                   <br/>• Mix sentences from both versions to create your perfect text!
+                </div>
+              </div>
+            )}
+
+            {/* Chapter Analysis Results */}
+            {chapterAnalysis && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold">Chapter Analysis: {chapterAnalysis.title}</h3>
+                  <Button 
+                    onClick={() => setChapterAnalysis(null)}
+                    className="spiral-btn spiral-btn-tertiary text-sm"
+                    data-testid="button-close-analysis"
+                  >
+                    ✕ Close
+                  </Button>
+                </div>
+                <div className="w-full">
+                  <div className="p-4 bg-blue-50/80 backdrop-blur-sm border border-blue-200 rounded-lg">
+                    <div 
+                      className="whitespace-pre-wrap text-sm select-text cursor-text" 
+                      data-testid="text-chapter-analysis"
+                      style={{ userSelect: 'text' }}
+                    >
+                      {chapterAnalysis.analysis}
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => navigator.clipboard.writeText(chapterAnalysis.analysis)}
+                    className="mt-2 spiral-btn spiral-btn-secondary w-full text-xs"
+                    data-testid="button-copy-analysis"
+                  >
+                    📋 Copy Analysis
+                  </Button>
+                </div>
+                <div className="bg-blue-50 p-3 rounded-lg text-sm text-blue-800">
+                  <strong>How to use chapter analysis:</strong>
+                  <br/>• This analysis stays visible even when you load other chapters
+                  <br/>• Copy specific suggestions and apply them to your writing
+                  <br/>• Use the purple "Analyze" button on any chapter for individual feedback
+                  <br/>• Analysis results appear here separately from AI rewrites
                 </div>
               </div>
             )}
