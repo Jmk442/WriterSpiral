@@ -278,9 +278,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Find all chapter markers and their positions
       const lines = bookContent.split('\n');
-      const chapterStarts = [];
+      const chapterStarts: Array<{index: number, title: string}> = [];
       
-      lines.forEach((line, index) => {
+      lines.forEach((line: string, index: number) => {
         if (chapterMarker.test(line.trim())) {
           chapterStarts.push({
             index: index,
@@ -306,7 +306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             userId: DEFAULT_USER_ID,
             title: currentChapter.title,
             content,
-            wordCount: content.split(/\s+/).filter(word => word.length > 0).length,
+            wordCount: content.split(/\s+/).filter((word: string) => word.length > 0).length,
             status: "pending" as const,
             orderIndex: i
           };

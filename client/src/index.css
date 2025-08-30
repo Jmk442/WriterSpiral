@@ -68,6 +68,24 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 16px; /* Increase base font size */
+  }
+  
+  /* Make text sizes more readable */
+  .text-xs {
+    font-size: 0.875rem !important; /* 14px instead of 12px */
+  }
+  
+  .text-sm {
+    font-size: 1rem !important; /* 16px instead of 14px */
+  }
+  
+  .text-base {
+    font-size: 1.125rem !important; /* 18px instead of 16px */
+  }
+  
+  .text-lg {
+    font-size: 1.25rem !important; /* 20px instead of 18px */
   }
 }
 

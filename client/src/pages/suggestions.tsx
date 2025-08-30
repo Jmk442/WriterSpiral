@@ -191,7 +191,7 @@ export default function SuggestionsPage() {
                         >
                           <div>
                             <Icon size={20} className="mx-auto mb-2" />
-                            <div className="font-medium text-xs">{type.title}</div>
+                            <div className="font-medium text-sm">{type.title}</div>
                           </div>
                         </Button>
                       );
@@ -231,7 +231,7 @@ export default function SuggestionsPage() {
                           <div className="flex-1">
                             <h4 className="font-semibold mb-2 flex items-center gap-2">
                               {suggestion.title}
-                              <span className={`px-2 py-1 text-xs rounded capitalize
+                              <span className={`px-2 py-1 text-sm rounded capitalize
                                 ${suggestion.type === 'plot' ? 'bg-blue-100 text-blue-800' : ''}
                                 ${suggestion.type === 'character' ? 'bg-green-100 text-green-800' : ''}
                                 ${suggestion.type === 'flow' ? 'bg-purple-100 text-purple-800' : ''}
@@ -241,7 +241,7 @@ export default function SuggestionsPage() {
                                 {suggestion.type}
                               </span>
                             </h4>
-                            <p className="text-sm text-gray-700 leading-relaxed">
+                            <p className="text-base text-gray-700 leading-relaxed">
                               {suggestion.description}
                             </p>
                           </div>
@@ -269,8 +269,8 @@ export default function SuggestionsPage() {
                       <div key={type.type} className="flex items-start gap-3">
                         <Icon className="text-blue-500 mt-1" size={16} />
                         <div>
-                          <h4 className="font-medium text-sm">{type.title}</h4>
-                          <p className="text-xs text-gray-600">{type.description}</p>
+                          <h4 className="font-medium text-base">{type.title}</h4>
+                          <p className="text-sm text-gray-600">{type.description}</p>
                         </div>
                       </div>
                     );
@@ -285,7 +285,7 @@ export default function SuggestionsPage() {
                 <CardTitle>Tips for Better Analysis</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-2 text-base">
                   <li className="flex items-start gap-2">
                     <span className="text-blue-500 mt-1">•</span>
                     <span>Provide at least a paragraph of content for meaningful analysis</span>
