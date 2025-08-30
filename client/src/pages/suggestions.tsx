@@ -175,7 +175,7 @@ export default function SuggestionsPage() {
                     />
                   </div>
                   
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 gap-4">
                     {suggestionTypes.map((type) => {
                       const Icon = type.icon;
                       return (
@@ -186,12 +186,12 @@ export default function SuggestionsPage() {
                             analysisType: type.type
                           })}
                           disabled={isAnalyzing || !inputText.trim()}
-                          className="spiral-btn spiral-btn-tertiary h-auto p-6 text-center"
+                          className="spiral-btn spiral-btn-tertiary h-auto p-6 text-center min-h-[120px]"
                           data-testid={`button-analyze-${type.type}`}
                         >
-                          <div>
+                          <div className="flex flex-col items-center justify-center h-full">
                             <Icon size={24} className="mx-auto mb-3" />
-                            <div className="font-medium text-base">{type.title}</div>
+                            <div className="font-medium text-base leading-tight text-center">{type.title}</div>
                           </div>
                         </Button>
                       );
