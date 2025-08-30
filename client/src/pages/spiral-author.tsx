@@ -155,9 +155,127 @@ export default function SpiralAuthor() {
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
+  const [customPrompts, setCustomPrompts] = useState<{[category: string]: string[]}>({});
+  const [editingPrompt, setEditingPrompt] = useState<{category: string, index: number} | null>(null);
+  const [promptInput, setPromptInput] = useState("");
+  const [showAddPrompt, setShowAddPrompt] = useState<string | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Default prompts that can be edited
+  const defaultPrompts: {[key: string]: string[]} = {
+    "writing": [
+      "Make this passage more engaging and emotionally resonant",
+      "Improve the dialogue to sound more natural and authentic", 
+      "Add more sensory details to help readers visualize the scene",
+      "Enhance the pacing to build more tension and interest",
+      "Strengthen the emotional impact of this memory"
+    ],
+    "character": [
+      "Develop the personalities of the people in this story more deeply",
+      "Add more backstory and context for the key figures",
+      "Show how relationships evolved and changed over time", 
+      "Highlight the motivations behind people's actions",
+      "Add dialogue that reveals character personality"
+    ],
+    "structure": [
+      "Add a compelling opening that draws readers in immediately",
+      "Create smoother transitions between different time periods",
+      "Build toward a more satisfying climax and resolution",
+      "Connect this scene to the overall theme of the memoir", 
+      "Add reflection on what this experience taught me"
+    ],
+    "style": [
+      "Make this sound more conversational and personal",
+      "Adapt this for a younger audience while keeping the meaning",
+      "Add more humor and lightness to balance heavy topics",
+      "Make this more formal and polished for publication",
+      "Infuse this with more emotion and vulnerability"
+    ]
+  };
+
+  // Get prompts for a category (custom + default)
+  const getPromptsForCategory = (category: string) => {
+    const custom = customPrompts[category] || [];
+    const defaults = defaultPrompts[category] || [];
+    return [...custom, ...defaults];
+  };
+
+  // Execute a prompt with current content
+  const executePrompt = (prompt: string) => {
+    const content = quill?.getText() || "";
+    if (content.trim()) {
+      rewriteMutation.mutate({ 
+        content: `${prompt}\n\n${content}`, 
+        rewriteType: "accessibility" 
+      });
+    } else {
+      toast({ 
+        title: "No Content", 
+        description: "Please write some content first",
+        variant: "destructive" 
+      });
+    }
+  };
+
+  // Start editing a prompt
+  const startEditingPrompt = (category: string, index: number) => {
+    const prompts = getPromptsForCategory(category);
+    setEditingPrompt({category, index});
+    setPromptInput(prompts[index]);
+  };
+
+  // Save edited prompt
+  const saveEditedPrompt = () => {
+    if (!editingPrompt || !promptInput.trim()) return;
+    
+    const {category, index} = editingPrompt;
+    const customCount = customPrompts[category]?.length || 0;
+    
+    if (index < customCount) {
+      // Editing custom prompt
+      setCustomPrompts(prev => ({
+        ...prev,
+        [category]: prev[category]?.map((p, i) => i === index ? promptInput.trim() : p) || []
+      }));
+    } else {
+      // Converting default to custom
+      const defaultIndex = index - customCount;
+      const newCustomPrompts = [...(customPrompts[category] || []), promptInput.trim()];
+      setCustomPrompts(prev => ({
+        ...prev,
+        [category]: newCustomPrompts
+      }));
+    }
+    
+    setEditingPrompt(null);
+    setPromptInput("");
+  };
+
+  // Add new custom prompt
+  const addCustomPrompt = (category: string) => {
+    if (!promptInput.trim()) return;
+    
+    setCustomPrompts(prev => ({
+      ...prev,
+      [category]: [...(prev[category] || []), promptInput.trim()]
+    }));
+    
+    setPromptInput("");
+    setShowAddPrompt(null);
+  };
+
+  // Delete custom prompt
+  const deleteCustomPrompt = (category: string, index: number) => {
+    const customCount = customPrompts[category]?.length || 0;
+    if (index >= customCount) return; // Can't delete defaults
+    
+    setCustomPrompts(prev => ({
+      ...prev,
+      [category]: prev[category]?.filter((_, i) => i !== index) || []
+    }));
+  };
 
   // Initialize Quill editor
   useEffect(() => {
@@ -894,7 +1012,7 @@ export default function SpiralAuthor() {
               </CardContent>
             </Card>
 
-            {/* Prompt Bank */}
+            {/* Prompt Bank - Editable */}
             <Card>
               <CardContent className="pt-6">
                 <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
@@ -903,157 +1021,152 @@ export default function SpiralAuthor() {
                 </h3>
                 <div className="space-y-4">
                   <div className="text-sm text-gray-600 mb-3">
-                    Click any prompt to add it to your AI requests or use as writing inspiration:
+                    Click prompts to use with AI, edit any prompt, or add your own custom prompts:
                   </div>
                   
-                  <div className="space-y-3">
-                    <div>
-                      <h4 className="font-medium text-sm mb-2 text-blue-700">✍️ Writing Enhancement</h4>
-                      <div className="space-y-1">
-                        {[
-                          "Make this passage more engaging and emotionally resonant",
-                          "Improve the dialogue to sound more natural and authentic",
-                          "Add more sensory details to help readers visualize the scene",
-                          "Enhance the pacing to build more tension and interest",
-                          "Strengthen the emotional impact of this memory"
-                        ].map((prompt, idx) => (
-                          <button
-                            key={idx}
-                            onClick={() => {
-                              const content = quill?.getText() || "";
-                              if (content.trim()) {
-                                rewriteMutation.mutate({ 
-                                  content: `${prompt}\n\n${content}`, 
-                                  rewriteType: "accessibility" 
-                                });
-                              } else {
-                                toast({ 
-                                  title: "No Content", 
-                                  description: "Please write some content first",
-                                  variant: "destructive" 
-                                });
-                              }
-                            }}
-                            className="block w-full text-left text-xs p-2 bg-blue-50 hover:bg-blue-100 rounded border border-blue-200 transition-colors"
-                            data-testid={`prompt-writing-${idx}`}
-                          >
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                  {/* Render each category */}
+                  {[
+                    { key: 'writing', title: '✍️ Writing Enhancement', color: 'blue' },
+                    { key: 'character', title: '🎭 Character Development', color: 'green' },
+                    { key: 'structure', title: '📖 Story Structure', color: 'amber' },
+                    { key: 'style', title: '🎨 Style & Tone', color: 'purple' }
+                  ].map(({ key, title, color }) => {
+                    const prompts = getPromptsForCategory(key);
+                    const customCount = customPrompts[key]?.length || 0;
                     
-                    <div>
-                      <h4 className="font-medium text-sm mb-2 text-green-700">🎭 Character Development</h4>
-                      <div className="space-y-1">
-                        {[
-                          "Develop the personalities of the people in this story more deeply",
-                          "Add more backstory and context for the key figures",
-                          "Show how relationships evolved and changed over time",
-                          "Highlight the motivations behind people's actions",
-                          "Add dialogue that reveals character personality"
-                        ].map((prompt, idx) => (
-                          <button
-                            key={idx}
-                            onClick={() => {
-                              const content = quill?.getText() || "";
-                              if (content.trim()) {
-                                rewriteMutation.mutate({ 
-                                  content: `${prompt}\n\n${content}`, 
-                                  rewriteType: "accessibility" 
-                                });
-                              } else {
-                                toast({ 
-                                  title: "No Content", 
-                                  description: "Please write some content first",
-                                  variant: "destructive" 
-                                });
-                              }
-                            }}
-                            className="block w-full text-left text-xs p-2 bg-green-50 hover:bg-green-100 rounded border border-green-200 transition-colors"
-                            data-testid={`prompt-character-${idx}`}
+                    return (
+                      <div key={key} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <h4 className={`font-medium text-sm text-${color}-700`}>{title}</h4>
+                          <Button
+                            onClick={() => setShowAddPrompt(key)}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs h-6"
+                            data-testid={`button-add-prompt-${key}`}
                           >
-                            {prompt}
-                          </button>
-                        ))}
+                            <Plus size={10} className="mr-1" />Add
+                          </Button>
+                        </div>
+                        
+                        <div className="space-y-1">
+                          {prompts.map((prompt, idx) => {
+                            const isEditing = editingPrompt?.category === key && editingPrompt?.index === idx;
+                            const isCustom = idx < customCount;
+                            
+                            if (isEditing) {
+                              return (
+                                <div key={`${key}-${idx}`} className="flex gap-1">
+                                  <Input
+                                    value={promptInput}
+                                    onChange={(e) => setPromptInput(e.target.value)}
+                                    className="text-xs"
+                                    data-testid={`input-edit-prompt-${key}-${idx}`}
+                                    autoFocus
+                                  />
+                                  <Button
+                                    onClick={saveEditedPrompt}
+                                    size="sm"
+                                    className="text-xs h-8 px-2"
+                                    data-testid={`button-save-prompt-${key}-${idx}`}
+                                  >
+                                    <Check size={10} />
+                                  </Button>
+                                  <Button
+                                    onClick={() => {
+                                      setEditingPrompt(null);
+                                      setPromptInput("");
+                                    }}
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-xs h-8 px-2"
+                                    data-testid={`button-cancel-edit-${key}-${idx}`}
+                                  >
+                                    ✕
+                                  </Button>
+                                </div>
+                              );
+                            }
+                            
+                            return (
+                              <div key={`${key}-${idx}`} className="flex items-center gap-1">
+                                <button
+                                  onClick={() => executePrompt(prompt)}
+                                  className={`flex-1 text-left text-xs p-2 bg-${color}-50 hover:bg-${color}-100 rounded border border-${color}-200 transition-colors`}
+                                  data-testid={`prompt-${key}-${idx}`}
+                                >
+                                  {prompt}
+                                </button>
+                                <Button
+                                  onClick={() => startEditingPrompt(key, idx)}
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-xs h-6 px-1 text-gray-500 hover:text-gray-700"
+                                  data-testid={`button-edit-prompt-${key}-${idx}`}
+                                  title="Edit prompt"
+                                >
+                                  ✏️
+                                </Button>
+                                {isCustom && (
+                                  <Button
+                                    onClick={() => deleteCustomPrompt(key, idx)}
+                                    size="sm"
+                                    variant="ghost"
+                                    className="text-xs h-6 px-1 text-red-500 hover:text-red-700"
+                                    data-testid={`button-delete-prompt-${key}-${idx}`}
+                                    title="Delete custom prompt"
+                                  >
+                                    🗑️
+                                  </Button>
+                                )}
+                              </div>
+                            );
+                          })}
+                          
+                          {/* Add new prompt input */}
+                          {showAddPrompt === key && (
+                            <div className="flex gap-1 mt-2">
+                              <Input
+                                value={promptInput}
+                                onChange={(e) => setPromptInput(e.target.value)}
+                                placeholder="Enter your custom prompt..."
+                                className="text-xs"
+                                data-testid={`input-add-prompt-${key}`}
+                                autoFocus
+                              />
+                              <Button
+                                onClick={() => addCustomPrompt(key)}
+                                size="sm"
+                                className="text-xs h-8 px-2"
+                                data-testid={`button-save-new-prompt-${key}`}
+                              >
+                                <Check size={10} />
+                              </Button>
+                              <Button
+                                onClick={() => {
+                                  setShowAddPrompt(null);
+                                  setPromptInput("");
+                                }}
+                                size="sm"
+                                variant="outline"
+                                className="text-xs h-8 px-2"
+                                data-testid={`button-cancel-add-${key}`}
+                              >
+                                ✕
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    
-                    <div>
-                      <h4 className="font-medium text-sm mb-2 text-amber-700">📖 Story Structure</h4>
-                      <div className="space-y-1">
-                        {[
-                          "Add a compelling opening that draws readers in immediately",
-                          "Create smoother transitions between different time periods",
-                          "Build toward a more satisfying climax and resolution",
-                          "Connect this scene to the overall theme of the memoir",
-                          "Add reflection on what this experience taught me"
-                        ].map((prompt, idx) => (
-                          <button
-                            key={idx}
-                            onClick={() => {
-                              const content = quill?.getText() || "";
-                              if (content.trim()) {
-                                rewriteMutation.mutate({ 
-                                  content: `${prompt}\n\n${content}`, 
-                                  rewriteType: "accessibility" 
-                                });
-                              } else {
-                                toast({ 
-                                  title: "No Content", 
-                                  description: "Please write some content first",
-                                  variant: "destructive" 
-                                });
-                              }
-                            }}
-                            className="block w-full text-left text-xs p-2 bg-amber-50 hover:bg-amber-100 rounded border border-amber-200 transition-colors"
-                            data-testid={`prompt-structure-${idx}`}
-                          >
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    
-                    <div>
-                      <h4 className="font-medium text-sm mb-2 text-purple-700">🎨 Style & Tone</h4>
-                      <div className="space-y-1">
-                        {[
-                          "Make this sound more conversational and personal",
-                          "Adapt this for a younger audience while keeping the meaning",
-                          "Add more humor and lightness to balance heavy topics",
-                          "Make this more formal and polished for publication",
-                          "Infuse this with more emotion and vulnerability"
-                        ].map((prompt, idx) => (
-                          <button
-                            key={idx}
-                            onClick={() => {
-                              const content = quill?.getText() || "";
-                              if (content.trim()) {
-                                rewriteMutation.mutate({ 
-                                  content: `${prompt}\n\n${content}`, 
-                                  rewriteType: "accessibility" 
-                                });
-                              } else {
-                                toast({ 
-                                  title: "No Content", 
-                                  description: "Please write some content first",
-                                  variant: "destructive" 
-                                });
-                              }
-                            }}
-                            className="block w-full text-left text-xs p-2 bg-purple-50 hover:bg-purple-100 rounded border border-purple-200 transition-colors"
-                            data-testid={`prompt-style-${idx}`}
-                          >
-                            {prompt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                    );
+                  })}
                   
                   <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-4">
-                    <strong>💡 Tip:</strong> These prompts work with your current chapter content. Write your draft first, then use prompts to enhance specific aspects!
+                    <strong>💡 Tips:</strong><br/>
+                    • Click any prompt to apply it to your current content<br/>
+                    • Use the ✏️ button to edit prompts (including default ones)<br/>
+                    • Add custom prompts with the "+Add" button<br/>
+                    • Delete your custom prompts with the 🗑️ button
                   </div>
                 </div>
               </CardContent>
