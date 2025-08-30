@@ -226,6 +226,7 @@ export default function SpiralAuthor() {
   const [focusMode, setFocusMode] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isFormattingOpen, setIsFormattingOpen] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
   const [customPrompts, setCustomPrompts] = useState<{[category: string]: string[]}>({});
   const [editingPrompt, setEditingPrompt] = useState<{category: string, index: number} | null>(null);
@@ -1024,107 +1025,15 @@ export default function SpiralAuthor() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* Text Formatting Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-12 spiral-btn spiral-btn-tertiary w-full justify-between" data-testid="dropdown-text-formatting">
-                    <span className="flex items-center gap-2">
-                      <Type size={16} />
-                      Text Formatting
-                    </span>
-                    <ChevronDown size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-64">
-                  <DropdownMenuLabel>Structure & Flow</DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("format")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <List size={16} className="mr-2" />
-                    Remove Bullet Points
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("paragraphs")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <AlignLeft size={16} className="mr-2" />
-                    Break Into Paragraphs
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("flow")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Zap size={16} className="mr-2" />
-                    Improve Flow
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Length & Detail</DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("shorten")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <ArrowDown size={16} className="mr-2" />
-                    Make Shorter
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("expand")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <ArrowUp size={16} className="mr-2" />
-                    Add More Detail
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("elaborate")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Plus size={16} className="mr-2" />
-                    Elaborate Further
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Style & Voice</DropdownMenuLabel>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("dialogue")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Quote size={16} className="mr-2" />
-                    Add Dialogue
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("dramatic")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Bold size={16} className="mr-2" />
-                    Make More Dramatic
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("conversational")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Users size={16} className="mr-2" />
-                    More Conversational
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleRewrite("formal")}
-                    disabled={rewriteMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <FileText size={16} className="mr-2" />
-                    More Formal
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {/* Text Formatting Button */}
+              <Button 
+                onClick={() => setIsFormattingOpen(true)}
+                className="h-12 spiral-btn spiral-btn-tertiary w-full justify-center" 
+                data-testid="button-text-formatting"
+              >
+                <Type size={16} className="mr-2" />
+                Text Formatting
+              </Button>
 
               {/* Voice Features Dropdown */}
               <DropdownMenu>
@@ -1593,6 +1502,270 @@ export default function SpiralAuthor() {
             }
           }}
         />
+
+        {/* Text Formatting Popup Modal */}
+        {isFormattingOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <Card className="w-full max-w-2xl max-h-[80vh] overflow-auto">
+              <CardContent className="p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-2xl font-semibold flex items-center gap-2">
+                    <Type className="text-purple-500" />
+                    Text Formatting Options
+                  </h3>
+                  <Button 
+                    onClick={() => setIsFormattingOpen(false)} 
+                    variant="outline" 
+                    size="sm"
+                    className="h-8 w-8 p-0"
+                  >
+                    ✕
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Structure & Flow Section */}
+                  <div className="space-y-4">
+                    <h4 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-2">
+                      Structure & Flow
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => {
+                          handleRewrite("format");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-remove-bullets"
+                      >
+                        <List size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Remove Bullet Points</div>
+                          <div className="text-xs opacity-75">Convert lists to flowing text</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("paragraphs");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-paragraphs"
+                      >
+                        <AlignLeft size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Break Into Paragraphs</div>
+                          <div className="text-xs opacity-75">Organize text into clear sections</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("flow");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-flow"
+                      >
+                        <Zap size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Improve Flow</div>
+                          <div className="text-xs opacity-75">Better transitions and connections</div>
+                        </div>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Length & Detail Section */}
+                  <div className="space-y-4">
+                    <h4 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-2">
+                      Length & Detail
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => {
+                          handleRewrite("shorten");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-shorten"
+                      >
+                        <ArrowDown size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Make Shorter</div>
+                          <div className="text-xs opacity-75">Concise while keeping meaning</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("expand");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-expand"
+                      >
+                        <ArrowUp size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Add More Detail</div>
+                          <div className="text-xs opacity-75">Expand with descriptions and context</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("elaborate");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-elaborate"
+                      >
+                        <Plus size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Elaborate Further</div>
+                          <div className="text-xs opacity-75">Deep dive with examples and stories</div>
+                        </div>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Style & Voice Section */}
+                  <div className="space-y-4">
+                    <h4 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-2">
+                      Style & Voice
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => {
+                          handleRewrite("dialogue");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-dialogue"
+                      >
+                        <Quote size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Add Dialogue</div>
+                          <div className="text-xs opacity-75">Include conversations and quotes</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("dramatic");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-dramatic"
+                      >
+                        <Bold size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Make More Dramatic</div>
+                          <div className="text-xs opacity-75">Add tension and emotional impact</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("conversational");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-conversational"
+                      >
+                        <Users size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">More Conversational</div>
+                          <div className="text-xs opacity-75">Casual and approachable tone</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("formal");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-formal"
+                      >
+                        <FileText size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">More Formal</div>
+                          <div className="text-xs opacity-75">Professional and polished language</div>
+                        </div>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Additional Options Section */}
+                  <div className="space-y-4">
+                    <h4 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-2">
+                      Special Effects
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => {
+                          handleRewrite("sensory");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-sensory"
+                      >
+                        <Focus size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Add Sensory Details</div>
+                          <div className="text-xs opacity-75">What you saw, heard, felt, smelled</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("emotional");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-emotional"
+                      >
+                        <Wand2 size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Enhance Emotions</div>
+                          <div className="text-xs opacity-75">Deepen feelings and reactions</div>
+                        </div>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRewrite("timeline");
+                          setIsFormattingOpen(false);
+                        }}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-start"
+                        data-testid="format-timeline"
+                      >
+                        <AlignCenter size={16} className="mr-3" />
+                        <div className="text-left">
+                          <div className="font-medium">Clarify Timeline</div>
+                          <div className="text-xs opacity-75">Make sequence of events clearer</div>
+                        </div>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 p-4 bg-purple-50 rounded-lg border border-purple-200">
+                  <p className="text-sm text-purple-800">
+                    <strong>💡 Tip:</strong> Each option will rewrite your selected text or entire content to match that specific style. 
+                    The AI will preserve your story while applying the formatting you choose.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );
