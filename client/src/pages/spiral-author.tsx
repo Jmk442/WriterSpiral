@@ -785,9 +785,11 @@ export default function SpiralAuthor() {
       
       {/* Main Content - Narrower and Centered */}
       <div className="flex justify-center py-8">
-        <div className="w-full max-w-2xl bg-white rounded-xl shadow-2xl mx-8" style={{ 
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)',
-          padding: '24px'
+        <div className="w-full bg-white rounded-xl shadow-2xl mx-auto" style={{ 
+          maxWidth: '800px',
+          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
+          padding: '32px',
+          margin: '0 auto'
         }}>
           <div className="p-6">
             <Navigation />
