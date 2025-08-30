@@ -752,8 +752,34 @@ export default function SpiralAuthor() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
-        <h1>Spiral Author</h1>
-        <p>Craft your story with AI-powered assistance</p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1>Spiral Author</h1>
+            <p>Craft your story with AI-powered assistance</p>
+          </div>
+          
+          {/* Top-right accessibility buttons */}
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setShowAccessibilityPanel(true)}
+              className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
+              data-testid="button-accessibility-top"
+              title="Adjust settings for better writing experience"
+            >
+              <Accessibility size={16} />
+              Accessibility
+            </Button>
+            <Button
+              onClick={() => setFocusMode(true)}
+              className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
+              data-testid="button-focus-mode-top"
+              title="Enter distraction-free writing mode"
+            >
+              <Focus size={16} />
+              Focus Mode
+            </Button>
+          </div>
+        </div>
       </div>
       
       <div className="p-10">
@@ -932,24 +958,6 @@ export default function SpiralAuthor() {
                     <Wand2 size={16} />
                     AI Assistant
                   </Button>
-                  <Button
-                    onClick={() => setShowAccessibilityPanel(true)}
-                    className="spiral-btn spiral-btn-tertiary"
-                    data-testid="button-accessibility"
-                    title="Adjust settings for better writing experience"
-                  >
-                    <Accessibility size={16} />
-                    Accessibility
-                  </Button>
-                  <Button
-                    onClick={() => setFocusMode(true)}
-                    className="spiral-btn spiral-btn-tertiary"
-                    data-testid="button-focus-mode"
-                    title="Enter distraction-free writing mode"
-                  >
-                    <Focus size={16} />
-                    Focus Mode
-                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -961,31 +969,63 @@ export default function SpiralAuthor() {
             {isComparing && (
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">AI Rewrite Comparison</h3>
+                <p className="text-sm text-gray-600 mb-4">
+                  💡 Tip: Select any text from either side and copy it. You can mix and match parts from both versions!
+                </p>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div>
                     <h4 className="font-medium mb-2">Original Text</h4>
                     <div className="p-4 bg-white/80 backdrop-blur-sm border border-purple-200 rounded-lg max-h-64 overflow-y-auto">
-                      <p className="whitespace-pre-wrap text-sm" data-testid="text-original">
+                      <div 
+                        className="whitespace-pre-wrap text-sm select-text cursor-text" 
+                        data-testid="text-original"
+                        style={{ userSelect: 'text' }}
+                      >
                         {quill?.getText() || ""}
-                      </p>
+                      </div>
                     </div>
+                    <Button 
+                      onClick={() => navigator.clipboard.writeText(quill?.getText() || "")}
+                      className="mt-2 spiral-btn spiral-btn-secondary w-full text-xs"
+                      data-testid="button-copy-original"
+                    >
+                      📋 Copy All Original Text
+                    </Button>
                   </div>
                   <div>
                     <h4 className="font-medium mb-2">AI Rewrite</h4>
                     <div className="p-4 bg-purple-50/80 backdrop-blur-sm border border-purple-200 rounded-lg max-h-64 overflow-y-auto">
-                      <p className="whitespace-pre-wrap text-sm" data-testid="text-rewritten">
+                      <div 
+                        className="whitespace-pre-wrap text-sm select-text cursor-text" 
+                        data-testid="text-rewritten"
+                        style={{ userSelect: 'text' }}
+                      >
                         {currentRewrite}
-                      </p>
+                      </div>
                     </div>
+                    <Button 
+                      onClick={() => navigator.clipboard.writeText(currentRewrite)}
+                      className="mt-2 spiral-btn spiral-btn-secondary w-full text-xs"
+                      data-testid="button-copy-rewrite"
+                    >
+                      📋 Copy All Rewritten Text
+                    </Button>
                   </div>
                 </div>
                 <div className="flex gap-3">
                   <Button onClick={acceptRewrite} className="spiral-btn spiral-btn-success" data-testid="button-accept">
-                    Keep Rewrite
+                    Replace Editor with Rewrite
                   </Button>
                   <Button onClick={rejectRewrite} className="spiral-btn spiral-btn-tertiary" data-testid="button-reject">
-                    Keep Original
+                    Keep Editor As-Is
                   </Button>
+                </div>
+                <div className="bg-blue-50 p-3 rounded-lg text-sm text-blue-800">
+                  <strong>How to use selective copying:</strong>
+                  <br/>• Highlight any text from either side with your mouse
+                  <br/>• Press Ctrl+C (or Cmd+C on Mac) to copy the selected text
+                  <br/>• Click in the editor above and paste with Ctrl+V
+                  <br/>• Mix sentences from both versions to create your perfect text!
                 </div>
               </div>
             )}
