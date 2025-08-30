@@ -272,26 +272,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Book content is required" });
       }
 
-      // Split content by chapter markers
+      // Split content by chapter markers using a better approach
       const chapterMarker = /^(Chapter|CHAPTER)\s*\d+.*$/gm;
-      const sections = bookContent.split(chapterMarker);
       const chapters = [];
-
-      let chapterIndex = 0;
-      const matches = bookContent.match(chapterMarker) || [];
       
-      for (let i = 0; i < matches.length && i < sections.length - 1; i++) {
-        const title = matches[i].trim();
-        const content = sections[i + 1]?.trim() || "";
+      // Find all chapter markers and their positions
+      const lines = bookContent.split('\n');
+      const chapterStarts = [];
+      
+      lines.forEach((line, index) => {
+        if (chapterMarker.test(line.trim())) {
+          chapterStarts.push({
+            index: index,
+            title: line.trim()
+          });
+        }
+      });
+      
+      // Extract content between chapters
+      for (let i = 0; i < chapterStarts.length; i++) {
+        const currentChapter = chapterStarts[i];
+        const nextChapter = chapterStarts[i + 1];
         
-        if (content) {
+        const startLine = currentChapter.index + 1; // Skip the chapter title line
+        const endLine = nextChapter ? nextChapter.index : lines.length;
+        
+        const content = lines.slice(startLine, endLine)
+          .join('\n')
+          .trim();
+        
+        if (content && content.length > 10) { // Only create if substantial content
           const chapterData = {
             userId: DEFAULT_USER_ID,
-            title,
+            title: currentChapter.title,
             content,
-            wordCount: content.split(/\s+/).length,
+            wordCount: content.split(/\s+/).filter(word => word.length > 0).length,
             status: "pending" as const,
-            orderIndex: chapterIndex++
+            orderIndex: i
           };
           
           const chapter = await storage.createChapter(chapterData);
