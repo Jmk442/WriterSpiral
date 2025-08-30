@@ -169,11 +169,18 @@ This experience taught me [key lesson]...`
               onClick={() => generateTemplateMutation.mutate(customTitle)}
               disabled={generateTemplateMutation.isPending || !customTitle.trim()}
               style={{
-                background: 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))',
+                background: 'linear-gradient(to right, #2563eb, #1d4ed8)',
                 color: 'white',
-                fontWeight: '500'
+                fontWeight: '500',
+                border: 'none'
               }}
-              className="flex items-center gap-2 h-10 px-4 rounded-lg self-end disabled:opacity-50 cursor-pointer hover:bg-gradient-to-r hover:from-blue-700 hover:to-blue-800 transition-all"
+              onMouseEnter={(e) => {
+                e.target.style.background = 'linear-gradient(to right, #1d4ed8, #1e40af)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = 'linear-gradient(to right, #2563eb, #1d4ed8)';
+              }}
+              className="flex items-center gap-2 h-10 px-4 rounded-lg self-end disabled:opacity-50 cursor-pointer transition-all"
               data-testid="button-generate-template"
             >
               {generateTemplateMutation.isPending ? "Creating..." : "Generate"}
