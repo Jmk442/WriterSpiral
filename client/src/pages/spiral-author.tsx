@@ -967,25 +967,18 @@ export default function SpiralAuthor() {
 
             {/* Action Buttons - Compact Dropdown Style */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {/* Save Button */}
+              {/* Save & Export Button */}
               <Button 
-                onClick={() => saveMutation.mutate()}
+                onClick={() => {
+                  saveMutation.mutate();
+                  handleExport();
+                }}
                 disabled={saveMutation.isPending}
                 className="h-12 spiral-btn spiral-btn-primary w-full justify-center"
-                data-testid="button-save-version"
+                data-testid="button-save-export"
               >
                 <Save size={16} className="mr-2" />
-                {saveMutation.isPending ? "Saving..." : "Save Version"}
-              </Button>
-
-              {/* Export Button */}
-              <Button 
-                onClick={handleExport}
-                className="h-12 spiral-btn spiral-btn-outline w-full justify-center"
-                data-testid="button-export-all"
-              >
-                <Download size={16} className="mr-2" />
-                Export All
+                {saveMutation.isPending ? "Saving..." : "Save & Export"}
               </Button>
 
               {/* AI Assistance Dropdown */}
