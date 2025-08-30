@@ -84,6 +84,12 @@
     margin-bottom: 0;
   }
 
+  .spiral-writing-area {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
   .spiral-header {
     background: var(--spiral-gradient-header);
     padding: 60px 50px;

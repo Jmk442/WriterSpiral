@@ -752,7 +752,7 @@ export default function SpiralAuthor() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
-        <div className="max-w-[800px] mx-auto px-6">
+        <div className="max-w-[850px] mx-auto px-8">
           <div className="flex justify-between items-center">
             <div>
               <h1>Spiral Author</h1>
@@ -784,7 +784,7 @@ export default function SpiralAuthor() {
         </div>
       </div>
       
-      <div className="max-w-[800px] mx-auto px-6 py-10">
+      <div className="spiral-writing-area">
         <Navigation />
         
         <div className="space-y-6">
