@@ -146,23 +146,23 @@ export default function SuggestionsPage() {
         <p>Get intelligent feedback on plot, character development, flow, and continuity</p>
       </div>
       
-      <div className="p-10">
+      <div className="p-6 max-w-7xl mx-auto">
         <Navigation />
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Input Section */}
           <div className="lg:col-span-2">
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Wand2 className="text-blue-500" />
+                <CardTitle className="flex items-center gap-3 text-xl">
+                  <Wand2 className="text-blue-500" size={24} />
                   Content Analysis
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="content-input">
+                    <Label htmlFor="content-input" className="text-lg font-medium">
                       Paste your memoir content for AI analysis
                     </Label>
                     <Textarea
@@ -170,12 +170,12 @@ export default function SuggestionsPage() {
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       placeholder="Paste a chapter, section, or paragraph that you'd like feedback on..."
-                      className="min-h-[200px] mt-2"
+                      className="min-h-[250px] mt-3 text-base leading-relaxed"
                       data-testid="textarea-content-analysis"
                     />
                   </div>
                   
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {suggestionTypes.map((type) => {
                       const Icon = type.icon;
                       return (
@@ -186,12 +186,12 @@ export default function SuggestionsPage() {
                             analysisType: type.type
                           })}
                           disabled={isAnalyzing || !inputText.trim()}
-                          className="spiral-btn spiral-btn-tertiary h-auto p-4 text-center"
+                          className="spiral-btn spiral-btn-tertiary h-auto p-6 text-center"
                           data-testid={`button-analyze-${type.type}`}
                         >
                           <div>
-                            <Icon size={20} className="mx-auto mb-2" />
-                            <div className="font-medium text-sm">{type.title}</div>
+                            <Icon size={24} className="mx-auto mb-3" />
+                            <div className="font-medium text-base">{type.title}</div>
                           </div>
                         </Button>
                       );
@@ -204,7 +204,7 @@ export default function SuggestionsPage() {
                       analysisType: "comprehensive"
                     })}
                     disabled={isAnalyzing || !inputText.trim()}
-                    className="w-full spiral-btn spiral-btn-primary"
+                    className="w-full spiral-btn spiral-btn-primary text-lg py-4"
                     data-testid="button-comprehensive-analysis"
                   >
                     {isAnalyzing ? "Analyzing..." : "Comprehensive Analysis"}
@@ -217,19 +217,19 @@ export default function SuggestionsPage() {
             {suggestions.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>AI Suggestions & Feedback</CardTitle>
+                  <CardTitle className="text-xl">AI Suggestions & Feedback</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     {suggestions.map((suggestion, index) => (
                       <div 
                         key={index}
-                        className={`p-4 rounded-lg border ${getPriorityColor(suggestion.priority)}`}
+                        className={`p-6 rounded-lg border-2 ${getPriorityColor(suggestion.priority)}`}
                       >
                         <div className="flex items-start gap-3">
                           {getPriorityIcon(suggestion.priority)}
                           <div className="flex-1">
-                            <h4 className="font-semibold mb-2 flex items-center gap-2">
+                            <h4 className="font-semibold mb-3 flex items-center gap-3 text-lg">
                               {suggestion.title}
                               <span className={`px-2 py-1 text-sm rounded capitalize
                                 ${suggestion.type === 'plot' ? 'bg-blue-100 text-blue-800' : ''}
@@ -241,7 +241,7 @@ export default function SuggestionsPage() {
                                 {suggestion.type}
                               </span>
                             </h4>
-                            <p className="text-base text-gray-700 leading-relaxed">
+                            <p className="text-lg text-gray-700 leading-relaxed">
                               {suggestion.description}
                             </p>
                           </div>
@@ -255,22 +255,22 @@ export default function SuggestionsPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="space-y-8">
             {/* Analysis Types */}
             <Card>
               <CardHeader>
-                <CardTitle>Analysis Types</CardTitle>
+                <CardTitle className="text-xl">Analysis Types</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {suggestionTypes.map((type) => {
                     const Icon = type.icon;
                     return (
-                      <div key={type.type} className="flex items-start gap-3">
-                        <Icon className="text-blue-500 mt-1" size={16} />
+                      <div key={type.type} className="flex items-start gap-4 p-3 rounded-lg bg-gray-50">
+                        <Icon className="text-blue-500 mt-1" size={20} />
                         <div>
-                          <h4 className="font-medium text-base">{type.title}</h4>
-                          <p className="text-sm text-gray-600">{type.description}</p>
+                          <h4 className="font-medium text-lg">{type.title}</h4>
+                          <p className="text-base text-gray-600">{type.description}</p>
                         </div>
                       </div>
                     );
@@ -282,7 +282,7 @@ export default function SuggestionsPage() {
             {/* Tips */}
             <Card>
               <CardHeader>
-                <CardTitle>Tips for Better Analysis</CardTitle>
+                <CardTitle className="text-xl">Tips for Better Analysis</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-base">
@@ -309,20 +309,20 @@ export default function SuggestionsPage() {
             {/* Quick Actions */}
             <Card>
               <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
+                <CardTitle className="text-xl">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   <Button 
                     onClick={() => setInputText("")}
-                    className="w-full spiral-btn spiral-btn-secondary"
+                    className="w-full spiral-btn spiral-btn-secondary text-base py-3"
                     data-testid="button-clear-content"
                   >
                     Clear Content
                   </Button>
                   <Button 
                     onClick={() => setSuggestions([])}
-                    className="w-full spiral-btn spiral-btn-warning"
+                    className="w-full spiral-btn spiral-btn-warning text-base py-3"
                     data-testid="button-clear-suggestions"
                   >
                     Clear Suggestions
