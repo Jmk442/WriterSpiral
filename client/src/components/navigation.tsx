@@ -22,15 +22,10 @@ export function Navigation() {
   const [location] = useLocation();
 
   const navItems = [
-    { path: "/app", label: "Editor", icon: Home },
+    { path: "/app", label: "EDITOR", icon: Home },
     { path: "/chapters", label: "Chapter Manager", icon: FileText },
     { path: "/podcast", label: "Podcast Studio", icon: Radio },
     { path: "/story-development", label: "Story Development", icon: Users },
-    { path: "/how-to", label: "How-To Guide", icon: HelpCircle },
-    { path: "/inspiration", label: "Inspiration", icon: Lightbulb },
-    { path: "/suggestions", label: "AI Suggestions", icon: Wand2 },
-    { path: "/mind-map", label: "Mind Map", icon: Network },
-    { path: "/adaptive", label: "Adaptive Experience", icon: Accessibility },
   ];
 
   return (
