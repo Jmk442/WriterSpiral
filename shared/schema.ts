@@ -77,6 +77,23 @@ export const storyMemories = pgTable("story_memories", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const podcastEpisodes = pgTable("podcast_episodes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  chapterId: varchar("chapter_id").references(() => chapters.id),
+  chapterTitle: text("chapter_title").notNull(),
+  title: text("title").notNull(),
+  format: text("format").notNull(), // "conversation", "interview", "narrative", "panel"
+  hostVoices: text("host_voices").notNull(), // JSON array of voice IDs
+  script: text("script").notNull().default(""),
+  audioUrl: text("audio_url"),
+  duration: integer("duration"), // in seconds
+  status: text("status").notNull().default("draft"), // "draft", "generating", "ready", "error"
+  customPrompt: text("custom_prompt"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -114,6 +131,12 @@ export const insertStoryMemorySchema = createInsertSchema(storyMemories).omit({
   updatedAt: true,
 });
 
+export const insertPodcastEpisodeSchema = createInsertSchema(podcastEpisodes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertVersion = z.infer<typeof insertVersionSchema>;
@@ -128,3 +151,5 @@ export type InsertStoryCharacter = z.infer<typeof insertStoryCharacterSchema>;
 export type StoryCharacter = typeof storyCharacters.$inferSelect;
 export type InsertStoryMemory = z.infer<typeof insertStoryMemorySchema>;
 export type StoryMemory = typeof storyMemories.$inferSelect;
+export type InsertPodcastEpisode = z.infer<typeof insertPodcastEpisodeSchema>;
+export type PodcastEpisode = typeof podcastEpisodes.$inferSelect;

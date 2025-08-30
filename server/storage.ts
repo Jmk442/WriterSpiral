@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Version, type InsertVersion, type Chapter, type InsertChapter, type Usage, type InsertUsage, type ChapterLog, type InsertChapterLog, type StoryCharacter, type InsertStoryCharacter, type StoryMemory, type InsertStoryMemory } from "@shared/schema";
+import { type User, type InsertUser, type Version, type InsertVersion, type Chapter, type InsertChapter, type Usage, type InsertUsage, type ChapterLog, type InsertChapterLog, type StoryCharacter, type InsertStoryCharacter, type StoryMemory, type InsertStoryMemory, type PodcastEpisode, type InsertPodcastEpisode } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -35,6 +35,12 @@ export interface IStorage {
   createStoryMemory(memory: InsertStoryMemory): Promise<StoryMemory>;
   updateStoryMemory(id: string, updates: Partial<StoryMemory>): Promise<StoryMemory | undefined>;
   deleteStoryMemory(id: string): Promise<boolean>;
+  
+  getPodcastEpisodes(userId: string): Promise<PodcastEpisode[]>;
+  getPodcastEpisode(id: string): Promise<PodcastEpisode | undefined>;
+  createPodcastEpisode(episode: InsertPodcastEpisode): Promise<PodcastEpisode>;
+  updatePodcastEpisode(id: string, updates: Partial<PodcastEpisode>): Promise<PodcastEpisode | undefined>;
+  deletePodcastEpisode(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -45,6 +51,7 @@ export class MemStorage implements IStorage {
   private chapterLogs: Map<string, ChapterLog>;
   private storyCharacters: Map<string, StoryCharacter>;
   private storyMemories: Map<string, StoryMemory>;
+  private podcastEpisodes: Map<string, PodcastEpisode>;
 
   constructor() {
     this.users = new Map();
@@ -54,6 +61,7 @@ export class MemStorage implements IStorage {
     this.chapterLogs = new Map();
     this.storyCharacters = new Map();
     this.storyMemories = new Map();
+    this.podcastEpisodes = new Map();
     
     // Create default user for demo
     const defaultUser: User = {
@@ -342,6 +350,57 @@ export class MemStorage implements IStorage {
 
   async deleteStoryMemory(id: string): Promise<boolean> {
     return this.storyMemories.delete(id);
+  }
+
+  // Podcast Episodes
+  async getPodcastEpisodes(userId: string): Promise<PodcastEpisode[]> {
+    return Array.from(this.podcastEpisodes.values())
+      .filter(episode => episode.userId === userId)
+      .sort((a, b) => (b.updatedAt?.getTime() || 0) - (a.updatedAt?.getTime() || 0));
+  }
+
+  async getPodcastEpisode(id: string): Promise<PodcastEpisode | undefined> {
+    return this.podcastEpisodes.get(id);
+  }
+
+  async createPodcastEpisode(insertEpisode: InsertPodcastEpisode): Promise<PodcastEpisode> {
+    const id = randomUUID();
+    const now = new Date();
+    const episode: PodcastEpisode = {
+      id,
+      userId: insertEpisode.userId || null,
+      chapterId: insertEpisode.chapterId || null,
+      chapterTitle: insertEpisode.chapterTitle,
+      title: insertEpisode.title,
+      format: insertEpisode.format,
+      hostVoices: insertEpisode.hostVoices,
+      script: insertEpisode.script || "",
+      audioUrl: insertEpisode.audioUrl || null,
+      duration: insertEpisode.duration || null,
+      status: insertEpisode.status || "draft",
+      customPrompt: insertEpisode.customPrompt || null,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.podcastEpisodes.set(id, episode);
+    return episode;
+  }
+
+  async updatePodcastEpisode(id: string, updates: Partial<PodcastEpisode>): Promise<PodcastEpisode | undefined> {
+    const episode = this.podcastEpisodes.get(id);
+    if (!episode) return undefined;
+    
+    const updated: PodcastEpisode = {
+      ...episode,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.podcastEpisodes.set(id, updated);
+    return updated;
+  }
+
+  async deletePodcastEpisode(id: string): Promise<boolean> {
+    return this.podcastEpisodes.delete(id);
   }
 }
 

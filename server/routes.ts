@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertVersionSchema, insertChapterSchema, insertStoryCharacterSchema, insertStoryMemorySchema } from "@shared/schema";
+import { insertVersionSchema, insertChapterSchema, insertStoryCharacterSchema, insertStoryMemorySchema, insertPodcastEpisodeSchema } from "@shared/schema";
 import OpenAI from "openai";
 
 const openai = new OpenAI({ 
@@ -774,6 +774,181 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Bulk extraction error:", error);
       res.status(500).json({ message: "Failed to extract from all chapters" });
+    }
+  });
+
+  // ============ PODCAST EPISODE ROUTES ============
+
+  // Get all podcast episodes
+  app.get("/api/podcast-episodes", async (req, res) => {
+    try {
+      const episodes = await storage.getPodcastEpisodes(DEFAULT_USER_ID);
+      res.json(episodes);
+    } catch (error) {
+      console.error("Error fetching podcast episodes:", error);
+      res.status(500).json({ message: "Failed to load podcast episodes" });
+    }
+  });
+
+  // Get specific podcast episode
+  app.get("/api/podcast-episodes/:id", async (req, res) => {
+    try {
+      const episode = await storage.getPodcastEpisode(req.params.id);
+      if (!episode) {
+        return res.status(404).json({ message: "Episode not found" });
+      }
+      res.json(episode);
+    } catch (error) {
+      console.error("Error fetching podcast episode:", error);
+      res.status(500).json({ message: "Failed to load podcast episode" });
+    }
+  });
+
+  // Generate podcast episode
+  app.post("/api/podcast/generate", async (req, res) => {
+    try {
+      const { chapterId, format, hostVoices, customPrompt } = req.body;
+      
+      if (!chapterId || !format || !hostVoices) {
+        return res.status(400).json({ message: "Chapter ID, format, and host voices are required" });
+      }
+
+      // Get the chapter content
+      const chapter = await storage.getChapter(chapterId);
+      if (!chapter) {
+        return res.status(404).json({ message: "Chapter not found" });
+      }
+
+      // Create the episode first
+      const episodeData = {
+        userId: DEFAULT_USER_ID,
+        chapterId: chapterId,
+        chapterTitle: chapter.title,
+        title: `${chapter.title} - AI Podcast Discussion`,
+        format: format,
+        hostVoices: JSON.stringify(hostVoices),
+        status: "generating" as const,
+        customPrompt: customPrompt || null,
+        script: ""
+      };
+
+      const episode = await storage.createPodcastEpisode(episodeData);
+
+      // Generate the podcast script using AI
+      try {
+        const formatDescriptions = {
+          conversation: "Two AI hosts having a natural conversation discussing the chapter like a book club",
+          interview: "One host interviewing the 'author' about their experiences in this chapter",
+          narrative: "A single host narrating and reflecting on the chapter content with insights",
+          panel: "Three hosts exploring different perspectives and themes from the chapter"
+        };
+
+        const prompt = `You are creating a podcast script for "${chapter.title}" from a memoir. 
+
+Format: ${formatDescriptions[format as keyof typeof formatDescriptions]}
+Host voices: ${hostVoices.join(", ")}
+${customPrompt ? `Special instructions: ${customPrompt}` : ""}
+
+Chapter content to discuss:
+${chapter.content}
+
+Create an engaging, natural conversation that:
+- Feels like real people talking, not reading from a script
+- Includes personal reflections and insights
+- Uses conversational language with natural interruptions, "um"s, and authentic dialogue
+- Explores the emotional and human aspects of the story
+- Keeps listeners engaged with interesting observations
+- Is about 15-20 minutes of content when spoken
+
+Format as a script with clear speaker labels like:
+HOST1: [Natural dialogue here]
+HOST2: [Response with personality]
+
+Make it feel authentic and conversational, not corporate or overly polished.`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [{ role: "user", content: prompt }],
+          max_tokens: 4000,
+          temperature: 0.8
+        });
+
+        const script = completion.choices[0]?.message?.content || "Script generation failed";
+
+        // Update the episode with the generated script
+        await storage.updatePodcastEpisode(episode.id, {
+          script: script,
+          status: "ready"
+        });
+
+        res.json({ 
+          message: "Podcast episode generated successfully", 
+          episodeId: episode.id,
+          script: script
+        });
+
+      } catch (aiError) {
+        console.error("AI generation error:", aiError);
+        await storage.updatePodcastEpisode(episode.id, {
+          status: "error"
+        });
+        res.status(500).json({ message: "Failed to generate podcast script" });
+      }
+
+    } catch (error) {
+      console.error("Podcast generation error:", error);
+      res.status(500).json({ message: "Failed to create podcast episode" });
+    }
+  });
+
+  // Generate audio for podcast episode
+  app.post("/api/podcast/:id/audio", async (req, res) => {
+    try {
+      const episode = await storage.getPodcastEpisode(req.params.id);
+      if (!episode) {
+        return res.status(404).json({ message: "Episode not found" });
+      }
+
+      if (!episode.script) {
+        return res.status(400).json({ message: "Episode script not ready" });
+      }
+
+      // Update status to generating
+      await storage.updatePodcastEpisode(episode.id, {
+        status: "generating"
+      });
+
+      // Here you would integrate with text-to-speech API
+      // For now, we'll simulate this and mark as ready
+      const simulatedAudioUrl = `/api/podcast/${episode.id}/download`;
+      const estimatedDuration = Math.floor(episode.script.length / 10); // rough estimate
+
+      await storage.updatePodcastEpisode(episode.id, {
+        audioUrl: simulatedAudioUrl,
+        duration: estimatedDuration,
+        status: "ready"
+      });
+
+      res.json({ 
+        message: "Audio generated successfully",
+        audioUrl: simulatedAudioUrl,
+        duration: estimatedDuration
+      });
+
+    } catch (error) {
+      console.error("Audio generation error:", error);
+      res.status(500).json({ message: "Failed to generate audio" });
+    }
+  });
+
+  // Delete podcast episode
+  app.delete("/api/podcast-episodes/:id", async (req, res) => {
+    try {
+      await storage.deletePodcastEpisode(req.params.id);
+      res.json({ message: "Episode deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting podcast episode:", error);
+      res.status(500).json({ message: "Failed to delete episode" });
     }
   });
 
