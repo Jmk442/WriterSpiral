@@ -56,6 +56,14 @@ export default function SpiralJournal() {
     if (saved) {
       setEntries(JSON.parse(saved));
     }
+    
+    // Check for applied prompt from inspiration page
+    const appliedPrompt = localStorage.getItem('spiral-current-prompt');
+    if (appliedPrompt) {
+      setTitle(`Reflection: ${appliedPrompt.slice(0, 50)}...`);
+      setContent(`Today's prompt: ${appliedPrompt}\n\n`);
+      localStorage.removeItem('spiral-current-prompt');
+    }
   }, []);
 
   // Save entries to localStorage
