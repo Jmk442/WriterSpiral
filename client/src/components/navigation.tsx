@@ -46,8 +46,8 @@ export function Navigation() {
                 <Button
                   className={`flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg transition-all duration-200 ${
                     isActive 
-                      ? "bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-lg" 
-                      : "bg-gradient-to-r from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600"
+                      ? "bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 shadow-lg" 
+                      : "bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800"
                   }`}
                   data-testid={`nav-${item.path.replace("/", "") || "home"}`}
                 >
