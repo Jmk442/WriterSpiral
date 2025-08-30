@@ -1035,52 +1035,53 @@ export default function SpiralAuthor() {
                 Text Formatting
               </Button>
 
-              {/* Voice Features Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-12 spiral-btn spiral-btn-tertiary w-full justify-between" data-testid="dropdown-voice-features">
-                    <span className="flex items-center gap-2">
-                      <Mic size={16} />
-                      Voice Features
-                    </span>
-                    <ChevronDown size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56">
-                  <DropdownMenuItem
-                    onClick={isListening ? stopDictation : startDictation}
-                    className="cursor-pointer"
-                  >
-                    {isListening ? <MicOff size={16} className="mr-2" /> : <Mic size={16} className="mr-2" />}
-                    {isListening ? "Stop Dictation" : "Start Dictation"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={speakText}
-                    className="cursor-pointer"
-                  >
-                    {isSpeaking ? <VolumeX size={16} className="mr-2" /> : <Volume2 size={16} className="mr-2" />}
-                    {isSpeaking ? "Stop Speaking" : "Speak Text"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {/* Voice Dictation Toggle */}
+              <Button 
+                onClick={isListening ? stopDictation : startDictation}
+                className={`h-12 w-full justify-center transition-all duration-200 ${
+                  isListening 
+                    ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse' 
+                    : 'spiral-btn spiral-btn-tertiary'
+                }`}
+                data-testid="button-voice-dictation"
+              >
+                {isListening ? (
+                  <>
+                    <MicOff size={16} className="mr-2" />
+                    Stop Dictation
+                  </>
+                ) : (
+                  <>
+                    <Mic size={16} className="mr-2" />
+                    Start Dictation
+                  </>
+                )}
+              </Button>
+
+              {/* Read Aloud Toggle */}
+              <Button 
+                onClick={speakText}
+                className={`h-12 w-full justify-center transition-all duration-200 ${
+                  isSpeaking 
+                    ? 'bg-orange-500 hover:bg-orange-600 text-white' 
+                    : 'spiral-btn spiral-btn-tertiary'
+                }`}
+                data-testid="button-read-aloud"
+              >
+                {isSpeaking ? (
+                  <>
+                    <VolumeX size={16} className="mr-2" />
+                    Stop Reading
+                  </>
+                ) : (
+                  <>
+                    <Volume2 size={16} className="mr-2" />
+                    Read Aloud
+                  </>
+                )}
+              </Button>
             </div>
 
-            {/* Voice Status */}
-            {isListening && (
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                <div className="flex items-center gap-2">
-                  <Mic className="text-blue-600" size={16} />
-                  <span className="text-blue-800 font-medium">🎤 Listening... Speak now</span>
-                  <Button 
-                    onClick={stopDictation}
-                    className="ml-auto spiral-btn spiral-btn-danger text-sm"
-                    data-testid="button-stop-listening"
-                  >
-                    Stop
-                  </Button>
-                </div>
-              </div>
-            )}
 
             {/* Quick Actions */}
             <Card className="bg-white/90 backdrop-blur-sm border border-purple-200">
