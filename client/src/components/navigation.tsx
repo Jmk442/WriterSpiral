@@ -44,9 +44,10 @@ export function Navigation() {
             return (
               <Link key={item.path} href={item.path}>
                 <Button
-                  variant="outline"
-                  className={`flex items-center gap-2 h-10 px-4 ${
-                    isActive ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700" : "hover:bg-gray-50"
+                  className={`flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg transition-all duration-200 ${
+                    isActive 
+                      ? "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg" 
+                      : "bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800"
                   }`}
                   data-testid={`nav-${item.path.replace("/", "") || "home"}`}
                 >
