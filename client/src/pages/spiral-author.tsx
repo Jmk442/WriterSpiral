@@ -20,7 +20,8 @@ import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
 import { useTheme } from "@/components/theme-customizer";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown, Save, Download, Type, AlignLeft, AlignCenter, Bold, Italic, List, Quote, Zap } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown, Save, Download, Type, AlignLeft, AlignCenter, Bold, Italic, List, Quote, Zap, Radio } from "lucide-react";
+import { Link } from "wouter";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
@@ -1735,6 +1736,30 @@ export default function SpiralAuthor() {
             </Card>
           </div>
         )}
+
+        {/* Bottom Navigation - Duplicate of top for easy access */}
+        <div className="mt-8 pt-6 border-t border-purple-200">
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/chapters">
+              <Button variant="outline" className="flex items-center gap-2" data-testid="nav-chapters-bottom">
+                <FileText size={16} />
+                Chapter Manager
+              </Button>
+            </Link>
+            <Link href="/podcast">
+              <Button variant="outline" className="flex items-center gap-2" data-testid="nav-podcast-bottom">
+                <Radio size={16} />
+                Podcast Studio
+              </Button>
+            </Link>
+            <Link href="/story-development">
+              <Button variant="outline" className="flex items-center gap-2" data-testid="nav-story-bottom">
+                <Users size={16} />
+                Story Development
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
