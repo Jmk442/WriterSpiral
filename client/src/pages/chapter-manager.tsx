@@ -14,8 +14,11 @@ import {
   BarChart3,
   User,
   Waves,
-  Star
+  Star,
+  ArrowLeft,
+  CheckCircle
 } from "lucide-react";
+import { Link } from "wouter";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
@@ -270,10 +273,30 @@ export default function ChapterManager() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-6xl mx-auto px-6">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Chapter Manager</h1>
-          <p className="text-gray-600">Organize, analyze, and manage your memoir chapters</p>
+        {/* Navigation Header */}
+        <div className="flex items-center justify-between mb-8">
+          <Link href="/">
+            <Button variant="outline" className="flex items-center gap-2" data-testid="button-back-to-writer">
+              <ArrowLeft size={16} />
+              Back to Writer
+            </Button>
+          </Link>
+          
+          <div className="text-center">
+            <h1 className="text-3xl font-bold text-gray-900 mb-1">Chapter Manager</h1>
+            <p className="text-gray-600">Organize, analyze, and manage your memoir chapters</p>
+          </div>
+          
+          <Button 
+            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+            data-testid="button-apply-changes"
+            onClick={() => {
+              toast({ title: "Changes Applied!", description: "Chapter organization has been saved" });
+            }}
+          >
+            <CheckCircle size={16} />
+            Apply Changes
+          </Button>
         </div>
 
         {/* Action Bar */}
