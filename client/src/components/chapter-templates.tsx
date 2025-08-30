@@ -149,7 +149,7 @@ This experience taught me [key lesson]...`
         </div>
 
         <div className="border-t pt-4">
-          <h4 className="font-semibold mb-3 flex items-center gap-2">
+          <h4 className="text-lg font-semibold mb-3 flex items-center gap-2">
             <Sparkles className="text-yellow-500" />
             AI Custom Template
           </h4>
