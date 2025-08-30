@@ -916,6 +916,16 @@ export default function SpiralAuthor() {
                     <Wand2 size={16} />
                     {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
                   </Button>
+                  <Button
+                    onClick={() => handleRewrite("format")}
+                    disabled={rewriteMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-tertiary"
+                    data-testid="button-remove-bullets"
+                    title="Convert bullet points to flowing sentences"
+                  >
+                    <FileText size={16} />
+                    {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
+                  </Button>
                 </div>
               </div>
 

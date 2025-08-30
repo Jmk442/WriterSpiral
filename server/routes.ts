@@ -167,6 +167,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let prompt = "";
       if (rewriteType === "accessibility") {
         prompt = `Please rewrite the following text to be more accessible, clear, and easy to read at a 5th grade reading level while maintaining the original meaning and emotional tone. Make it more engaging and flowing. Respond with JSON in this format: { "rewritten": "your rewritten text here" }`;
+      } else if (rewriteType === "format") {
+        prompt = `Please convert this text by removing ALL bullet points, numbered lists, and any list formatting. Transform everything into flowing, complete sentences and well-structured paragraphs. Keep all the original information and meaning, but format it as natural narrative text. Respond with JSON in this format: { "rewritten": "your reformatted text here" }`;
       } else {
         prompt = `Please improve the flow and readability of the following text while maintaining its original meaning and emotional depth. Make it more engaging and better structured. Respond with JSON in this format: { "rewritten": "your improved text here" }`;
       }
