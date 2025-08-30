@@ -168,7 +168,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (rewriteType === "accessibility") {
         prompt = `Please rewrite the following text to be more accessible, clear, and easy to read at a 5th grade reading level while maintaining the original meaning and emotional tone. Make it more engaging and flowing. Respond with JSON in this format: { "rewritten": "your rewritten text here" }`;
       } else if (rewriteType === "format") {
-        prompt = `Please convert this text by removing ALL bullet points, numbered lists, and any list formatting. Transform everything into flowing, complete sentences and well-structured paragraphs. Keep all the original information and meaning, but format it as natural narrative text. Respond with JSON in this format: { "rewritten": "your reformatted text here" }`;
+        prompt = `Please convert this text by removing ALL bullet points, numbered lists, and any list formatting. Transform everything into flowing, complete sentences and well-structured paragraphs that match the writing style of the rest of the text. Keep all the original information and meaning, but format it as natural narrative sentences that flow smoothly with the existing paragraphs. Respond with JSON in this format: { "rewritten": "your reformatted text here" }`;
+      } else if (rewriteType === "shorten") {
+        prompt = `Please make this text more concise and shorter while keeping all the essential meaning, emotions, and key details. Remove unnecessary words but preserve the personal voice and important moments. Respond with JSON in this format: { "rewritten": "your shortened text here" }`;
+      } else if (rewriteType === "expand") {
+        prompt = `Please add more detail, sensory descriptions, and emotional depth to this text. Expand on the moments, feelings, and scenes to make them more vivid and engaging while maintaining the original voice and style. Respond with JSON in this format: { "rewritten": "your expanded text here" }`;
+      } else if (rewriteType === "dialogue") {
+        prompt = `Please enhance this text by adding or improving dialogue and conversations where appropriate. Include realistic speech patterns, emotional exchanges, and meaningful conversations that bring the story to life while maintaining the memoir style. Respond with JSON in this format: { "rewritten": "your enhanced text here" }`;
       } else {
         prompt = `Please improve the flow and readability of the following text while maintaining its original meaning and emotional depth. Make it more engaging and better structured. Respond with JSON in this format: { "rewritten": "your improved text here" }`;
       }

@@ -896,7 +896,7 @@ export default function SpiralAuthor() {
             </div>
 
             {/* Action Buttons - Organized Sections */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Save & Export */}
               <div className="space-y-3">
                 <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Save & Export</h4>
@@ -945,6 +945,13 @@ export default function SpiralAuthor() {
                     <Wand2 size={16} />
                     {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
                   </Button>
+                </div>
+              </div>
+
+              {/* Text Formatting */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Text Formatting</h4>
+                <div className="space-y-2">
                   <Button
                     onClick={() => handleRewrite("format")}
                     disabled={rewriteMutation.isPending}
@@ -954,6 +961,36 @@ export default function SpiralAuthor() {
                   >
                     <FileText size={16} />
                     {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
+                  </Button>
+                  <Button
+                    onClick={() => handleRewrite("shorten")}
+                    disabled={rewriteMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-tertiary"
+                    data-testid="button-shorten"
+                    title="Make text more concise while keeping the meaning"
+                  >
+                    <FileText size={16} />
+                    {rewriteMutation.isPending ? "Shortening..." : "Make Shorter"}
+                  </Button>
+                  <Button
+                    onClick={() => handleRewrite("expand")}
+                    disabled={rewriteMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-tertiary"
+                    data-testid="button-expand"
+                    title="Add more detail and description"
+                  >
+                    <FileText size={16} />
+                    {rewriteMutation.isPending ? "Expanding..." : "Add More Detail"}
+                  </Button>
+                  <Button
+                    onClick={() => handleRewrite("dialogue")}
+                    disabled={rewriteMutation.isPending}
+                    className="w-full spiral-btn spiral-btn-tertiary"
+                    data-testid="button-dialogue"
+                    title="Add or improve dialogue and conversation"
+                  >
+                    <FileText size={16} />
+                    {rewriteMutation.isPending ? "Adding..." : "Add Dialogue"}
                   </Button>
                 </div>
               </div>
