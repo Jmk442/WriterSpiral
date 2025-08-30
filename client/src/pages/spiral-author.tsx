@@ -1219,8 +1219,7 @@ export default function SpiralAuthor() {
                     </Button>
                     <Button
                       onClick={() => window.location.href = '/chapter-manager'}
-                      variant="outline"
-                      className="border-blue-200 text-blue-700 hover:bg-blue-50"
+                      className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium"
                       data-testid="button-chapter-manager"
                     >
                       <Settings size={16} className="mr-2" />
