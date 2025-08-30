@@ -1,0 +1,82 @@
+Got it — here’s a **ready-to-paste prompt for Replit**. It tells Ghostwriter exactly which features belong where, reminds it about the accessibility/adaptive design choices without jargon, and keeps the split clean:
+
+---
+
+# Prompt for Replit — Spiral Studio Feature Split
+
+We are finalizing the **two-app monorepo**:
+
+* `/apps/spiral-journal` → journaling + wellbeing app with optional memoir export
+* `/apps/author-companion` → professional manuscript companion for authors
+* `/packages/ui` → shared components (editor, split-pane, TTS, accessibility panel, prompt drawer)
+
+## Feature Allocation
+
+### Spiral Journal (healing + memoir focus)
+
+* Rich text editor (calm, simple toolbar)
+* Create/edit/delete/reorder entries or chapters (lightweight, export to memoir)
+* Pre-built templates: early memories, relationships, life challenges, turning points
+* Prompt bank for reflection and self-expression
+* Rewrite tools: shorten, simplify, clarify, improve readability
+* Custom prompts (light guidance, safe for reflection)
+* Reading level checker (baseline grade level)
+* Accessibility & comfort tools: focus mode, large text, contrast themes, voice commands, text-to-speech, theme customizer
+* Memoir export wizard (Markdown, later DOCX/EPUB)
+* Mind Map (light, just for memories/themes)
+* Version control (snapshots of entries)
+* Local storage, import/export backup/restore
+* Chapter/entry status tracking
+* Usage tracking (basic)
+* Navigation: clear sections, bottom nav to reduce scrolling fatigue
+
+### Writer’s Assistant (pro author focus)
+
+* Import full manuscript and auto-split into chapters
+* Advanced chapter management (multi-move, deep reordering)
+* AI assistant for plot, character, flow, continuity
+* Rewrite tools: expand, improve, dialogue, format, style shifts
+* Chapter analysis (plot, character, flow, continuity reports)
+* Story element extraction (characters, places, timelines, themes)
+* AI custom templates (generate structures by genre or theme)
+* Story development: character profiles, asset management
+* Pro mind map with relationships and cross-references
+* Podcast studio (chapter → audio script)
+* YouTube/video script generator (3-act, hooks, CTAs)
+* Reader level analysis (advanced report with suggestions)
+* Suggestions page (comprehensive feedback)
+* Professional export formats with metadata
+* Fact checker, synonym explorer, style/flow suggestions
+* Usage tracking (detailed limits and plan enforcement)
+* Advanced chapter templates and organization
+
+### Shared (packages/ui)
+
+* Editor component with feature flags per app
+* Split-pane side-by-side editor (basic for Journal, full for Assistant)
+* Text-to-speech and voice control hooks
+* Accessibility panel and comfort controls
+* Reading level widget (baseline + advanced modes)
+* Versioning + export primitives
+* Prompt drawer shell (different presets per app)
+
+## Implementation Notes
+
+* Journal app must feel **calm, simple, and safe**: fewer buttons, softer defaults, distraction-free.
+* Writer’s Assistant is **full-power, professional**: more tools, advanced analysis, side-by-side editing.
+* Shared components should support **feature flags** so the same code can be lighter in Journal and richer in Assistant.
+* Avoid calling this “neurodivergent mode” in code; instead, frame as **Accessibility & Comfort Settings** (focus mode, fonts, contrast, TTS, voice).
+
+---
+
+**Task for you (Replit agent):**
+Use this split to organize features into the right app folders.
+
+* Journal = day-to-day writing, reflection, memoir export.
+* Assistant = manuscript import, pro tools, side-by-side rewrites, creative production.
+  Keep shared logic in `/packages/ui`.
+  Preserve accessibility and comfort tools in both, but keep the Journal app lighter and gentler.
+
+---
+
+Would you like me to also distill this into a **matrix table** (features down the side, apps across the top) that you can check at a glance and feed Ghostwriter too?
