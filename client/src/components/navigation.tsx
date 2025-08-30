@@ -177,45 +177,15 @@ export function ReadingLevelChecker({
   onLevelChange: (level: string, rewrittenContent: string) => void;
 }) {
   const [currentGrade, setCurrentGrade] = useState("grade-8");
-  const [aiLevel, setAiLevel] = useState("medium");
-  const [workingStyle, setWorkingStyle] = useState({
-    narrative: "balanced",
-    visual: "clear", 
-    taskFlow: "step-by-step"
-  });
   const [targetAudience, setTargetAudience] = useState("family");
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   const audiences = [
-    { value: "student", label: "Student", grades: "6-8", description: "Clear, educational style" },
-    { value: "family", label: "Family", grades: "8-10", description: "Accessible to all ages" },
-    { value: "university", label: "University", grades: "12+", description: "Academic depth" },
-    { value: "exposure", label: "Max Exposure", grades: "5-7", description: "Broad appeal" },
-    { value: "personal", label: "Personal", grades: "Current", description: "Keep your style" },
-  ];
-
-  const aiLevels = [
-    { value: "low", label: "Low AI", description: "Minimal suggestions", color: "green" },
-    { value: "medium", label: "Medium AI", description: "Suggestions with reasons", color: "blue" },
-    { value: "high", label: "High AI", description: "Strong editorial rewrites", color: "purple" },
-  ];
-
-  const narrativeStyles = [
-    { value: "story-driven", label: "Story-driven", icon: "📖" },
-    { value: "balanced", label: "Balanced", icon: "⚖️" },
-    { value: "structured", label: "Structured", icon: "📋" },
-  ];
-
-  const visualStyles = [
-    { value: "dynamic", label: "Dynamic", icon: "⚡" },
-    { value: "calm", label: "Calm", icon: "🌱" },
-    { value: "clear", label: "Clear", icon: "💎" },
-  ];
-
-  const taskFlows = [
-    { value: "step-by-step", label: "Step-by-Step", icon: "🎯" },
-    { value: "big-picture", label: "Big Picture", icon: "🌍" },
-    { value: "free-form", label: "Free-form", icon: "🎨" },
+    { value: "student", label: "Student", grades: "6-8" },
+    { value: "family", label: "Family", grades: "8-10" },
+    { value: "university", label: "University", grades: "12+" },
+    { value: "exposure", label: "Max Exposure", grades: "5-7" },
+    { value: "personal", label: "Personal", grades: "Current" },
   ];
 
   const speakText = () => {
@@ -227,7 +197,7 @@ export function ReadingLevelChecker({
       }
       
       const utterance = new SpeechSynthesisUtterance(content);
-      utterance.rate = 0.8; // Slower for better comprehension
+      utterance.rate = 0.8;
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => setIsSpeaking(false);
       utterance.onerror = () => setIsSpeaking(false);
@@ -244,33 +214,31 @@ export function ReadingLevelChecker({
 
   return (
     <Card className="mt-4">
-      <CardContent className="pt-6">
-        <h3 className="font-semibold mb-6 flex items-center gap-2">
+      <CardContent className="pt-4">
+        <h3 className="font-semibold mb-4 flex items-center gap-2">
           <Target className="text-green-500" />
-          Writing & Reading Level Analyzer
+          Reading Level Analyzer
         </h3>
         
-        {/* Current Reading Level */}
-        <div className="mb-6 p-4 bg-green-50 rounded-lg border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <h4 className="font-medium text-green-800">Current Reading Level</h4>
-              <p className="text-sm text-green-600">Grade {currentGrade.replace('grade-', '')} • Estimated from your content</p>
-            </div>
-            <Button
-              onClick={speakText}
-              className={`spiral-btn ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-success'}`}
-              data-testid="button-reader-mode"
-            >
-              {isSpeaking ? '⏹️ Stop' : '🔊 Reader Mode'}
-            </Button>
+        {/* Current Reading Level & Reader Mode */}
+        <div className="mb-4 p-3 bg-green-50 rounded-lg border border-green-200 flex items-center justify-between">
+          <div>
+            <h4 className="font-medium text-green-800">Grade {currentGrade.replace('grade-', '')}</h4>
+            <p className="text-xs text-green-600">Current level</p>
           </div>
+          <Button
+            onClick={speakText}
+            className={`spiral-btn ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-success'} text-sm`}
+            data-testid="button-reader-mode"
+          >
+            {isSpeaking ? '⏹️ Stop' : '🔊 Read Aloud'}
+          </Button>
         </div>
 
         {/* Target Audience Selector */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3 text-gray-700">🎯 Target Audience & Reading Level</h4>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+        <div>
+          <h4 className="font-medium mb-2 text-gray-700">🎯 Rewrite for Audience</h4>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             {audiences.map((audience) => (
               <Button
                 key={audience.value}
@@ -278,101 +246,16 @@ export function ReadingLevelChecker({
                   setTargetAudience(audience.value);
                   handleRewrite(audience.value);
                 }}
-                className={`spiral-btn ${targetAudience === audience.value ? 'spiral-btn-primary' : 'spiral-btn-outline'} h-auto p-3 text-center`}
+                className={`spiral-btn ${targetAudience === audience.value ? 'spiral-btn-primary' : 'spiral-btn-outline'} h-auto p-2 text-center text-xs`}
                 data-testid={`audience-${audience.value}`}
               >
                 <div>
                   <div className="font-medium">{audience.label}</div>
-                  <div className="text-xs text-blue-600 font-medium">Grade {audience.grades}</div>
-                  <div className="text-xs opacity-75">{audience.description}</div>
+                  <div className="text-xs text-blue-600">Grade {audience.grades}</div>
                 </div>
               </Button>
             ))}
           </div>
-        </div>
-
-        {/* AI Level Adjustment */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3 text-gray-700">🤖 AI Assistance Level</h4>
-          <div className="grid grid-cols-3 gap-2">
-            {aiLevels.map((level) => (
-              <Button
-                key={level.value}
-                onClick={() => setAiLevel(level.value)}
-                className={`spiral-btn ${aiLevel === level.value ? `spiral-btn-${level.color}` : 'spiral-btn-outline'} h-auto p-3`}
-                data-testid={`ai-level-${level.value}`}
-              >
-                <div className="text-center">
-                  <div className="font-medium">{level.label}</div>
-                  <div className="text-xs opacity-75">{level.description}</div>
-                </div>
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        {/* Working Style Selectors */}
-        <div className="space-y-4">
-          <h4 className="font-medium text-gray-700">⚙️ Working Style Preferences</h4>
-          
-          {/* Narrative Style */}
-          <div>
-            <label className="text-sm font-medium text-gray-600 mb-2 block">Narrative Approach</label>
-            <div className="grid grid-cols-3 gap-2">
-              {narrativeStyles.map((style) => (
-                <Button
-                  key={style.value}
-                  onClick={() => setWorkingStyle({...workingStyle, narrative: style.value})}
-                  className={`spiral-btn ${workingStyle.narrative === style.value ? 'spiral-btn-secondary' : 'spiral-btn-outline'} text-center p-2`}
-                  data-testid={`narrative-${style.value}`}
-                >
-                  <span className="mr-1">{style.icon}</span>{style.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {/* Visual Style */}
-          <div>
-            <label className="text-sm font-medium text-gray-600 mb-2 block">Visual Style</label>
-            <div className="grid grid-cols-3 gap-2">
-              {visualStyles.map((style) => (
-                <Button
-                  key={style.value}
-                  onClick={() => setWorkingStyle({...workingStyle, visual: style.value})}
-                  className={`spiral-btn ${workingStyle.visual === style.value ? 'spiral-btn-tertiary' : 'spiral-btn-outline'} text-center p-2`}
-                  data-testid={`visual-${style.value}`}
-                >
-                  <span className="mr-1">{style.icon}</span>{style.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {/* Task Flow */}
-          <div>
-            <label className="text-sm font-medium text-gray-600 mb-2 block">Task Flow</label>
-            <div className="grid grid-cols-3 gap-2">
-              {taskFlows.map((flow) => (
-                <Button
-                  key={flow.value}
-                  onClick={() => setWorkingStyle({...workingStyle, taskFlow: flow.value})}
-                  className={`spiral-btn ${workingStyle.taskFlow === flow.value ? 'spiral-btn-warning' : 'spiral-btn-outline'} text-center p-2`}
-                  data-testid={`taskflow-${flow.value}`}
-                >
-                  <span className="mr-1">{flow.icon}</span>{flow.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Accessibility Note */}
-        <div className="mt-6 p-3 bg-blue-50 rounded-lg border border-blue-200">
-          <p className="text-sm text-blue-800">
-            <strong>✨ For Everyone:</strong> These preferences help customize your writing experience. 
-            Switch modes anytime - use Focus Mode one day, Creative Mode another. All writers benefit from personalized tools.
-          </p>
         </div>
       </CardContent>
     </Card>

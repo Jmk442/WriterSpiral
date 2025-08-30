@@ -39,6 +39,12 @@ interface AccessibilitySettings {
   autoSave: boolean;
   wordGoals: boolean;
   breakReminders: boolean;
+  // AI and Working Style preferences
+  aiLevel: "low" | "medium" | "high";
+  narrativeStyle: "story-driven" | "balanced" | "structured";
+  visualStyle: "dynamic" | "calm" | "clear";
+  taskFlow: "step-by-step" | "big-picture" | "free-form";
+  targetAudience: "student" | "family" | "university" | "exposure" | "personal";
 }
 
 export function AccessibilityPanel({
@@ -65,6 +71,12 @@ export function AccessibilityPanel({
     autoSave: false, // Now enabled with smart limits
     wordGoals: false,
     breakReminders: false,
+    // AI and Working Style preferences
+    aiLevel: "medium",
+    narrativeStyle: "balanced",
+    visualStyle: "clear",
+    taskFlow: "step-by-step",
+    targetAudience: "family",
   });
 
   // Load settings from localStorage on mount
@@ -412,6 +424,118 @@ export function AccessibilityPanel({
             </div>
           </div>
 
+          {/* AI & Writing Preferences */}
+          <div className="space-y-4">
+            <h3 className="font-semibold flex items-center gap-2">
+              <Settings className="text-blue-500" size={20} />
+              AI & Writing Preferences
+            </h3>
+
+            {/* AI Level */}
+            <div className="space-y-2">
+              <Label>AI Assistance Level</Label>
+              <Select
+                value={settings.aiLevel}
+                onValueChange={(value: "low" | "medium" | "high") =>
+                  updateSetting("aiLevel", value)
+                }
+              >
+                <SelectTrigger data-testid="select-ai-level">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low AI - Minimal suggestions</SelectItem>
+                  <SelectItem value="medium">Medium AI - Suggestions with reasons</SelectItem>
+                  <SelectItem value="high">High AI - Strong editorial rewrites</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Target Audience */}
+            <div className="space-y-2">
+              <Label>Default Target Audience</Label>
+              <Select
+                value={settings.targetAudience}
+                onValueChange={(value: "student" | "family" | "university" | "exposure" | "personal") =>
+                  updateSetting("targetAudience", value)
+                }
+              >
+                <SelectTrigger data-testid="select-target-audience">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="student">Student (Grade 6-8)</SelectItem>
+                  <SelectItem value="family">Family (Grade 8-10)</SelectItem>
+                  <SelectItem value="university">University (Grade 12+)</SelectItem>
+                  <SelectItem value="exposure">Max Exposure (Grade 5-7)</SelectItem>
+                  <SelectItem value="personal">Personal (Current Level)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Working Style Preferences */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Working Style Preferences</Label>
+              
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Narrative Approach</Label>
+                <Select
+                  value={settings.narrativeStyle}
+                  onValueChange={(value: "story-driven" | "balanced" | "structured") =>
+                    updateSetting("narrativeStyle", value)
+                  }
+                >
+                  <SelectTrigger data-testid="select-narrative-style">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="story-driven">📖 Story-driven</SelectItem>
+                    <SelectItem value="balanced">⚖️ Balanced</SelectItem>
+                    <SelectItem value="structured">📋 Structured</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Visual Style</Label>
+                <Select
+                  value={settings.visualStyle}
+                  onValueChange={(value: "dynamic" | "calm" | "clear") =>
+                    updateSetting("visualStyle", value)
+                  }
+                >
+                  <SelectTrigger data-testid="select-visual-style">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="dynamic">⚡ Dynamic</SelectItem>
+                    <SelectItem value="calm">🌱 Calm</SelectItem>
+                    <SelectItem value="clear">💎 Clear</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs text-gray-600">Task Flow</Label>
+                <Select
+                  value={settings.taskFlow}
+                  onValueChange={(value: "step-by-step" | "big-picture" | "free-form") =>
+                    updateSetting("taskFlow", value)
+                  }
+                >
+                  <SelectTrigger data-testid="select-task-flow">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="step-by-step">🎯 Step-by-Step</SelectItem>
+                    <SelectItem value="big-picture">🌍 Big Picture</SelectItem>
+                    <SelectItem value="free-form">🎨 Free-form</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+
           {/* Quick Actions */}
           <div className="space-y-4">
             <h3 className="font-semibold flex items-center gap-2">
@@ -444,6 +568,14 @@ export function AccessibilityPanel({
                 <Focus size={16} />
                 Toggle Focus
               </Button>
+            </div>
+
+            {/* Accessibility Note */}
+            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-800">
+                <strong>✨ For Everyone:</strong> These preferences help customize your writing experience. 
+                Switch modes anytime - all writers benefit from personalized tools.
+              </p>
             </div>
           </div>
         </CardContent>
