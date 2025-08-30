@@ -893,6 +893,171 @@ export default function SpiralAuthor() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Prompt Bank */}
+            <Card>
+              <CardContent className="pt-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Wand2 className="text-purple-500" />
+                  Prompt Bank
+                </h3>
+                <div className="space-y-4">
+                  <div className="text-sm text-gray-600 mb-3">
+                    Click any prompt to add it to your AI requests or use as writing inspiration:
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <h4 className="font-medium text-sm mb-2 text-blue-700">✍️ Writing Enhancement</h4>
+                      <div className="space-y-1">
+                        {[
+                          "Make this passage more engaging and emotionally resonant",
+                          "Improve the dialogue to sound more natural and authentic",
+                          "Add more sensory details to help readers visualize the scene",
+                          "Enhance the pacing to build more tension and interest",
+                          "Strengthen the emotional impact of this memory"
+                        ].map((prompt, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              const content = quill?.getText() || "";
+                              if (content.trim()) {
+                                rewriteMutation.mutate({ 
+                                  content: `${prompt}\n\n${content}`, 
+                                  rewriteType: "accessibility" 
+                                });
+                              } else {
+                                toast({ 
+                                  title: "No Content", 
+                                  description: "Please write some content first",
+                                  variant: "destructive" 
+                                });
+                              }
+                            }}
+                            className="block w-full text-left text-xs p-2 bg-blue-50 hover:bg-blue-100 rounded border border-blue-200 transition-colors"
+                            data-testid={`prompt-writing-${idx}`}
+                          >
+                            {prompt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-medium text-sm mb-2 text-green-700">🎭 Character Development</h4>
+                      <div className="space-y-1">
+                        {[
+                          "Develop the personalities of the people in this story more deeply",
+                          "Add more backstory and context for the key figures",
+                          "Show how relationships evolved and changed over time",
+                          "Highlight the motivations behind people's actions",
+                          "Add dialogue that reveals character personality"
+                        ].map((prompt, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              const content = quill?.getText() || "";
+                              if (content.trim()) {
+                                rewriteMutation.mutate({ 
+                                  content: `${prompt}\n\n${content}`, 
+                                  rewriteType: "accessibility" 
+                                });
+                              } else {
+                                toast({ 
+                                  title: "No Content", 
+                                  description: "Please write some content first",
+                                  variant: "destructive" 
+                                });
+                              }
+                            }}
+                            className="block w-full text-left text-xs p-2 bg-green-50 hover:bg-green-100 rounded border border-green-200 transition-colors"
+                            data-testid={`prompt-character-${idx}`}
+                          >
+                            {prompt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-medium text-sm mb-2 text-amber-700">📖 Story Structure</h4>
+                      <div className="space-y-1">
+                        {[
+                          "Add a compelling opening that draws readers in immediately",
+                          "Create smoother transitions between different time periods",
+                          "Build toward a more satisfying climax and resolution",
+                          "Connect this scene to the overall theme of the memoir",
+                          "Add reflection on what this experience taught me"
+                        ].map((prompt, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              const content = quill?.getText() || "";
+                              if (content.trim()) {
+                                rewriteMutation.mutate({ 
+                                  content: `${prompt}\n\n${content}`, 
+                                  rewriteType: "accessibility" 
+                                });
+                              } else {
+                                toast({ 
+                                  title: "No Content", 
+                                  description: "Please write some content first",
+                                  variant: "destructive" 
+                                });
+                              }
+                            }}
+                            className="block w-full text-left text-xs p-2 bg-amber-50 hover:bg-amber-100 rounded border border-amber-200 transition-colors"
+                            data-testid={`prompt-structure-${idx}`}
+                          >
+                            {prompt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h4 className="font-medium text-sm mb-2 text-purple-700">🎨 Style & Tone</h4>
+                      <div className="space-y-1">
+                        {[
+                          "Make this sound more conversational and personal",
+                          "Adapt this for a younger audience while keeping the meaning",
+                          "Add more humor and lightness to balance heavy topics",
+                          "Make this more formal and polished for publication",
+                          "Infuse this with more emotion and vulnerability"
+                        ].map((prompt, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              const content = quill?.getText() || "";
+                              if (content.trim()) {
+                                rewriteMutation.mutate({ 
+                                  content: `${prompt}\n\n${content}`, 
+                                  rewriteType: "accessibility" 
+                                });
+                              } else {
+                                toast({ 
+                                  title: "No Content", 
+                                  description: "Please write some content first",
+                                  variant: "destructive" 
+                                });
+                              }
+                            }}
+                            className="block w-full text-left text-xs p-2 bg-purple-50 hover:bg-purple-100 rounded border border-purple-200 transition-colors"
+                            data-testid={`prompt-style-${idx}`}
+                          >
+                            {prompt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-4">
+                    <strong>💡 Tip:</strong> These prompts work with your current chapter content. Write your draft first, then use prompts to enhance specific aspects!
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Sidebar */}
