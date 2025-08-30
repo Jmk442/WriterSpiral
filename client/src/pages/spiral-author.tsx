@@ -12,7 +12,7 @@ import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
 import { useTheme } from "@/components/theme-customizer";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
