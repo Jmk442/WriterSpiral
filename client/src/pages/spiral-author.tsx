@@ -149,6 +149,7 @@ export default function SpiralAuthor() {
   const [isComparing, setIsComparing] = useState(false);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
   const [selectedText, setSelectedText] = useState("");
+  const [showPromptBank, setShowPromptBank] = useState(false);
   const [showAccessibilityPanel, setShowAccessibilityPanel] = useState(false);
   const [accessibilitySettings, setAccessibilitySettings] = useState<any>({});
   const [focusMode, setFocusMode] = useState(false);
@@ -1057,10 +1058,23 @@ export default function SpiralAuthor() {
             {/* Prompt Bank - Editable */}
             <Card>
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                  <Wand2 className="text-purple-500" />
-                  Prompt Bank
-                </h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold">Prompt Bank</h3>
+                  <Button
+                    onClick={() => setShowPromptBank(!showPromptBank)}
+                    className="spiral-btn spiral-btn-secondary text-sm"
+                    data-testid="button-toggle-prompt-bank"
+                  >
+                    <Wand2 size={16} className="mr-1" />
+                    {showPromptBank ? 'Hide Prompts' : 'Show Prompts'}
+                  </Button>
+                </div>
+                
+                {!showPromptBank && (
+                  <p className="text-gray-500 text-sm">Click "Show Prompts" to access AI writing prompts</p>
+                )}
+                
+                {showPromptBank && (
                 <div className="space-y-4">
                   <div className="text-sm text-gray-600 mb-3">
                     Click prompts to use with AI, edit any prompt, or add your own custom prompts:
@@ -1211,6 +1225,7 @@ export default function SpiralAuthor() {
                     • Delete your custom prompts with the 🗑️ button
                   </div>
                 </div>
+                )}
               </CardContent>
             </Card>
 
