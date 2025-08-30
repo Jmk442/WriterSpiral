@@ -1302,8 +1302,6 @@ export default function SpiralAuthor() {
             </Card>
           </div>
         </div>
-          </div>
-        </div>
       </div>
         
         {/* AI Assistant Modal */}
