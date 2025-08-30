@@ -1010,7 +1010,7 @@ export default function SpiralAuthor() {
                 onClick={isListening ? stopDictation : startDictation}
                 className={`h-12 w-full justify-center transition-all duration-200 ${
                   isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse' 
+                    ? 'bg-blue-500 hover:bg-blue-600 text-white border-2 border-blue-300' 
                     : 'spiral-btn spiral-btn-tertiary'
                 }`}
                 data-testid="button-voice-dictation"
