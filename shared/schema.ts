@@ -39,6 +39,17 @@ export const usage = pgTable("usage", {
   lastReset: timestamp("last_reset").defaultNow(),
 });
 
+export const chapterLogs = pgTable("chapter_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  action: text("action").notNull(), // "reorder", "create", "delete", "update"
+  chapterId: varchar("chapter_id").references(() => chapters.id),
+  oldPosition: integer("old_position"),
+  newPosition: integer("new_position"),
+  details: text("details"), // JSON string with additional details
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -59,6 +70,11 @@ export const insertUsageSchema = createInsertSchema(usage).omit({
   lastReset: true,
 });
 
+export const insertChapterLogSchema = createInsertSchema(chapterLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertVersion = z.infer<typeof insertVersionSchema>;
@@ -67,3 +83,5 @@ export type InsertChapter = z.infer<typeof insertChapterSchema>;
 export type Chapter = typeof chapters.$inferSelect;
 export type InsertUsage = z.infer<typeof insertUsageSchema>;
 export type Usage = typeof usage.$inferSelect;
+export type InsertChapterLog = z.infer<typeof insertChapterLogSchema>;
+export type ChapterLog = typeof chapterLogs.$inferSelect;

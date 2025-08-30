@@ -326,6 +326,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get chapter logs
+  app.get("/api/chapter-logs", async (req, res) => {
+    try {
+      const logs = await storage.getChapterLogs(DEFAULT_USER_ID);
+      res.json(logs);
+    } catch (error) {
+      console.error("Get chapter logs error:", error);
+      res.status(500).json({ message: "Failed to get chapter logs" });
+    }
+  });
+
+  // Analyze individual chapter
+  app.post("/api/analyze-chapter/:id", async (req, res) => {
+    try {
+      const chapterId = req.params.id;
+      const { analysisType } = req.body;
+      
+      const chapter = await storage.getChapter(chapterId);
+      if (!chapter) {
+        return res.status(404).json({ message: "Chapter not found" });
+      }
+
+      let prompt = "";
+      switch (analysisType) {
+        case "plot":
+          prompt = `Analyze this memoir chapter for plot development. Focus on narrative arc, pacing, tension, and story progression. Provide specific, actionable suggestions:\n\n${chapter.content}`;
+          break;
+        case "character":
+          prompt = `Analyze this memoir chapter for character development opportunities. Look for ways to deepen character portrayal, add complexity, and show growth:\n\n${chapter.content}`;
+          break;
+        case "flow":
+          prompt = `Analyze this memoir chapter for flow and readability improvements. Focus on transitions, sentence variety, paragraph structure, and narrative rhythm:\n\n${chapter.content}`;
+          break;
+        case "continuity":
+          prompt = `Check this memoir chapter for continuity issues, inconsistencies, timeline problems, and logical gaps:\n\n${chapter.content}`;
+          break;
+        default:
+          prompt = `Provide comprehensive writing suggestions for this memoir chapter including plot, character, flow, and continuity feedback:\n\n${chapter.content}`;
+      }
+
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content: "You are a professional memoir writing coach. Provide specific, actionable feedback to help improve the writing."
+            },
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`OpenAI API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const analysis = data.choices[0]?.message?.content || "Unable to analyze chapter";
+
+      res.json({
+        chapterId,
+        chapterTitle: chapter.title,
+        analysisType,
+        analysis,
+        wordCount: chapter.wordCount
+      });
+    } catch (error) {
+      console.error("Chapter analysis error:", error);
+      res.status(500).json({ message: "Failed to analyze chapter" });
+    }
+  });
+
   // Export all versions
   app.get("/api/export", async (req, res) => {
     try {

@@ -48,10 +48,11 @@ interface Usage {
 }
 
 // Sortable Chapter Component
-function SortableChapter({ chapter, onLoad, onComplete, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: { 
+function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: { 
   chapter: Chapter; 
   onLoad: (id: string) => void;
   onComplete: (id: string) => void;
+  onAnalyze: (id: string) => void;
   onMoveUp: (id: string) => void;
   onMoveDown: (id: string) => void;
   canMoveUp: boolean;
@@ -125,13 +126,23 @@ function SortableChapter({ chapter, onLoad, onComplete, onMoveUp, onMoveDown, ca
           onClick={() => onLoad(chapter.id)}
           className="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
           data-testid={`button-load-chapter-${chapter.id}`}
+          title="Load chapter"
         >
           <Play size={12} />
+        </button>
+        <button
+          onClick={() => onAnalyze(chapter.id)}
+          className="px-2 py-1 bg-purple-500 text-white text-xs rounded hover:bg-purple-600 transition-colors"
+          data-testid={`button-analyze-chapter-${chapter.id}`}
+          title="Analyze chapter"
+        >
+          <Wand2 size={12} />
         </button>
         <button
           onClick={() => onComplete(chapter.id)}
           className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
           data-testid={`button-complete-chapter-${chapter.id}`}
+          title="Mark complete"
         >
           <Check size={12} />
         </button>
@@ -480,6 +491,29 @@ export default function SpiralAuthor() {
       toast({ 
         title: "Error", 
         description: "Failed to save chapter order",
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const analyzeChapterMutation = useMutation({
+    mutationFn: async ({ chapterId, analysisType }: { chapterId: string; analysisType: string }) => {
+      const response = await apiRequest("POST", `/api/analyze-chapter/${chapterId}`, { analysisType });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({ 
+        title: "Chapter Analysis Complete!", 
+        description: `Analysis ready for "${data.chapterTitle}"` 
+      });
+      // For now, just show the analysis in the current rewrite area
+      setCurrentRewrite(data.analysis);
+      setIsComparing(true);
+    },
+    onError: () => {
+      toast({ 
+        title: "Error", 
+        description: "Failed to analyze chapter",
         variant: "destructive" 
       });
     }
@@ -1297,6 +1331,7 @@ export default function SpiralAuthor() {
                               onComplete={(id) => {
                                 toast({ title: "Chapter Complete!", description: `"${chapter.title}" marked as complete` });
                               }}
+                              onAnalyze={(id) => analyzeChapterMutation.mutate({ chapterId: id, analysisType: "comprehensive" })}
                               onMoveUp={moveChapterUp}
                               onMoveDown={moveChapterDown}
                               canMoveUp={index > 0}
