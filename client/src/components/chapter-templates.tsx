@@ -165,26 +165,14 @@ This experience taught me [key lesson]...`
                 data-testid="input-custom-template"
               />
             </div>
-            <button
+            <Button
               onClick={() => generateTemplateMutation.mutate(customTitle)}
               disabled={generateTemplateMutation.isPending || !customTitle.trim()}
-              style={{
-                background: 'linear-gradient(to right, #2563eb, #1d4ed8)',
-                color: 'white',
-                fontWeight: '500',
-                border: 'none'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = 'linear-gradient(to right, #1d4ed8, #1e40af)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = 'linear-gradient(to right, #2563eb, #1d4ed8)';
-              }}
-              className="flex items-center gap-2 h-10 px-4 rounded-lg self-end disabled:opacity-50 cursor-pointer transition-all"
+              className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 self-end"
               data-testid="button-generate-template"
             >
               {generateTemplateMutation.isPending ? "Creating..." : "Generate"}
-            </button>
+            </Button>
           </div>
         </div>
       </CardContent>
