@@ -752,41 +752,42 @@ export default function SpiralAuthor() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1>Spiral Author</h1>
-            <p>Craft your story with AI-powered assistance</p>
-          </div>
-          
-          {/* Top-right accessibility buttons */}
-          <div className="flex gap-2">
-            <Button
-              onClick={() => setShowAccessibilityPanel(true)}
-              className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
-              data-testid="button-accessibility-top"
-              title="Adjust settings for better writing experience"
-            >
-              <Accessibility size={16} />
-              Accessibility
-            </Button>
-            <Button
-              onClick={() => setFocusMode(true)}
-              className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
-              data-testid="button-focus-mode-top"
-              title="Enter distraction-free writing mode"
-            >
-              <Focus size={16} />
-              Focus Mode
-            </Button>
+        <div className="max-w-[800px] mx-auto px-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1>Spiral Author</h1>
+              <p>Craft your story with AI-powered assistance</p>
+            </div>
+            
+            {/* Accessibility buttons - closer together */}
+            <div className="flex gap-2">
+              <Button
+                onClick={() => setShowAccessibilityPanel(true)}
+                className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
+                data-testid="button-accessibility-top"
+                title="Adjust settings for better writing experience"
+              >
+                <Accessibility size={16} />
+                Accessibility
+              </Button>
+              <Button
+                onClick={() => setFocusMode(true)}
+                className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
+                data-testid="button-focus-mode-top"
+                title="Enter distraction-free writing mode"
+              >
+                <Focus size={16} />
+                Focus Mode
+              </Button>
+            </div>
           </div>
         </div>
       </div>
       
-      <div className="p-10">
+      <div className="max-w-[800px] mx-auto px-6 py-10">
         <Navigation />
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-6">
             {/* Subscription Status */}
             {usage && (
               <Card className="bg-white/80 backdrop-blur-sm border-2 border-purple-200">
@@ -1212,10 +1213,7 @@ export default function SpiralAuthor() {
                 </div>
               </CardContent>
             </Card>
-          </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
             {/* Saved Versions */}
             <Card>
               <CardContent className="pt-6">
@@ -1297,7 +1295,6 @@ export default function SpiralAuthor() {
                 )}
               </CardContent>
             </Card>
-          </div>
         </div>
         
         {/* AI Assistant Modal */}
