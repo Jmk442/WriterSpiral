@@ -7,12 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Navigation, AIAssistant, ReadingLevelChecker } from "@/components/navigation";
 import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
 import { useTheme } from "@/components/theme-customizer";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
@@ -102,7 +110,8 @@ function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onExtract, on
           </div>
         </div>
       </div>
-      <div className="flex gap-1">
+      <div className="flex items-center gap-2">
+        {/* Move Buttons - Keep these visible for drag/drop alternative */}
         <div className="flex flex-col gap-1">
           <button
             onClick={() => onMoveUp(chapter.id)}
@@ -123,64 +132,79 @@ function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onExtract, on
             <ArrowDown size={10} />
           </button>
         </div>
+        
+        {/* Primary Action - Load Chapter */}
         <button
           onClick={() => onLoad(chapter.id)}
-          className="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
+          className="px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition-colors flex items-center gap-1"
           data-testid={`button-load-chapter-${chapter.id}`}
           title="Load chapter"
         >
           <Play size={12} />
+          Load
         </button>
-        <div className="flex flex-col gap-1">
-          <button
-            onClick={() => onAnalyze(chapter.id, "plot")}
-            className="px-1 py-1 bg-purple-500 text-white text-xs rounded hover:bg-purple-600 transition-colors"
-            data-testid={`button-analyze-plot-${chapter.id}`}
-            title="Analyze plot and story structure"
-          >
-            📖
-          </button>
-          <button
-            onClick={() => onAnalyze(chapter.id, "character")}
-            className="px-1 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
-            data-testid={`button-analyze-character-${chapter.id}`}
-            title="Analyze character development"
-          >
-            👤
-          </button>
-          <button
-            onClick={() => onAnalyze(chapter.id, "flow")}
-            className="px-1 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
-            data-testid={`button-analyze-flow-${chapter.id}`}
-            title="Analyze writing flow and readability"
-          >
-            🌊
-          </button>
-          <button
-            onClick={() => onAnalyze(chapter.id, "comprehensive")}
-            className="px-1 py-1 bg-orange-500 text-white text-xs rounded hover:bg-orange-600 transition-colors"
-            data-testid={`button-analyze-all-${chapter.id}`}
-            title="Complete analysis (all aspects)"
-          >
-            ⭐
-          </button>
-        </div>
-        <button
-          onClick={() => onExtract(chapter.id)}
-          className="px-2 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600 transition-colors"
-          data-testid={`button-extract-${chapter.id}`}
-          title="Extract characters and memories for Story Development"
-        >
-          <Users size={12} />
-        </button>
-        <button
-          onClick={() => onComplete(chapter.id)}
-          className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
-          data-testid={`button-complete-chapter-${chapter.id}`}
-          title="Mark complete"
-        >
-          <Check size={12} />
-        </button>
+        
+        {/* Chapter Actions Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-2"
+              data-testid={`button-chapter-actions-${chapter.id}`}
+            >
+              <MoreVertical size={14} />
+              <ChevronDown size={10} className="ml-1" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel>Analysis Options</DropdownMenuLabel>
+            <DropdownMenuItem 
+              onClick={() => onAnalyze(chapter.id, "plot")}
+              data-testid={`menu-analyze-plot-${chapter.id}`}
+            >
+              📖 Plot & Story Structure
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => onAnalyze(chapter.id, "character")}
+              data-testid={`menu-analyze-character-${chapter.id}`}
+            >
+              👤 Character Development
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => onAnalyze(chapter.id, "flow")}
+              data-testid={`menu-analyze-flow-${chapter.id}`}
+            >
+              🌊 Writing Flow & Readability
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => onAnalyze(chapter.id, "comprehensive")}
+              data-testid={`menu-analyze-all-${chapter.id}`}
+            >
+              ⭐ Complete Analysis
+            </DropdownMenuItem>
+            
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Story Development</DropdownMenuLabel>
+            <DropdownMenuItem 
+              onClick={() => onExtract(chapter.id)}
+              data-testid={`menu-extract-${chapter.id}`}
+            >
+              <Users size={14} className="mr-2" />
+              Extract Characters & Memories
+            </DropdownMenuItem>
+            
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Chapter Status</DropdownMenuLabel>
+            <DropdownMenuItem 
+              onClick={() => onComplete(chapter.id)}
+              data-testid={`menu-complete-${chapter.id}`}
+            >
+              <Check size={14} className="mr-2" />
+              Mark Complete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
