@@ -20,7 +20,7 @@ import { ChapterTemplates } from "@/components/chapter-templates";
 import { AccessibilityPanel } from "@/components/accessibility-panel";
 import { FocusMode } from "@/components/focus-mode";
 import { useTheme } from "@/components/theme-customizer";
-import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown } from "lucide-react";
+import { Trash2, Play, Check, GripVertical, Wand2, HelpCircle, FileText, Accessibility, Focus, Mic, MicOff, Volume2, VolumeX, Plus, RotateCcw, ArrowUp, ArrowDown, Users, MoreVertical, ChevronDown, Save, Download, Type, AlignLeft, AlignCenter, Bold, Italic, List, Quote, Zap } from "lucide-react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
@@ -1029,44 +1029,99 @@ export default function SpiralAuthor() {
                 <DropdownMenuTrigger asChild>
                   <Button className="h-12 spiral-btn spiral-btn-tertiary w-full justify-between" data-testid="dropdown-text-formatting">
                     <span className="flex items-center gap-2">
-                      <FileText size={16} />
+                      <Type size={16} />
                       Text Formatting
                     </span>
                     <ChevronDown size={16} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56">
+                <DropdownMenuContent className="w-64">
+                  <DropdownMenuLabel>Structure & Flow</DropdownMenuLabel>
                   <DropdownMenuItem
                     onClick={() => handleRewrite("format")}
                     disabled={rewriteMutation.isPending}
                     className="cursor-pointer"
                   >
-                    <FileText size={16} className="mr-2" />
-                    {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
+                    <List size={16} className="mr-2" />
+                    Remove Bullet Points
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("paragraphs")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <AlignLeft size={16} className="mr-2" />
+                    Break Into Paragraphs
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("flow")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Zap size={16} className="mr-2" />
+                    Improve Flow
+                  </DropdownMenuItem>
+                  
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Length & Detail</DropdownMenuLabel>
                   <DropdownMenuItem
                     onClick={() => handleRewrite("shorten")}
                     disabled={rewriteMutation.isPending}
                     className="cursor-pointer"
                   >
-                    <FileText size={16} className="mr-2" />
-                    {rewriteMutation.isPending ? "Shortening..." : "Make Shorter"}
+                    <ArrowDown size={16} className="mr-2" />
+                    Make Shorter
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleRewrite("expand")}
                     disabled={rewriteMutation.isPending}
                     className="cursor-pointer"
                   >
-                    <FileText size={16} className="mr-2" />
-                    {rewriteMutation.isPending ? "Expanding..." : "Add More Detail"}
+                    <ArrowUp size={16} className="mr-2" />
+                    Add More Detail
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("elaborate")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Elaborate Further
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Style & Voice</DropdownMenuLabel>
                   <DropdownMenuItem
                     onClick={() => handleRewrite("dialogue")}
                     disabled={rewriteMutation.isPending}
                     className="cursor-pointer"
                   >
+                    <Quote size={16} className="mr-2" />
+                    Add Dialogue
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("dramatic")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Bold size={16} className="mr-2" />
+                    Make More Dramatic
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("conversational")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Users size={16} className="mr-2" />
+                    More Conversational
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("formal")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
                     <FileText size={16} className="mr-2" />
-                    {rewriteMutation.isPending ? "Adding..." : "Add Dialogue"}
+                    More Formal
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
