@@ -791,7 +791,7 @@ export default function SpiralAuthor() {
           padding: '32px',
           margin: '0 auto'
         }}>
-          <div className="p-6">
+          <div>
             <Navigation />
             
             <div className="mt-8 space-y-6">
