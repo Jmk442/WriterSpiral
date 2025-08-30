@@ -48,6 +48,8 @@ npm run dev
 ```
 Opens on http://localhost:3001
 
+**Note**: Author Companion must be started separately from the main Spiral Journal app. Run this command in a separate terminal window.
+
 ## 🏗️ Architecture
 
 ```
