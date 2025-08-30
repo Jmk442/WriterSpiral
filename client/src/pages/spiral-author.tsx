@@ -964,143 +964,142 @@ export default function SpiralAuthor() {
               />
             </div>
 
-            {/* Action Buttons - Clean Organized Layout */}
-            <Card className="bg-white/90 backdrop-blur-sm border border-purple-200">
-              <CardContent className="pt-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                  {/* Save & Export */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+            {/* Action Buttons - Compact Dropdown Style */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {/* Save & Export Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="h-12 spiral-btn spiral-btn-primary w-full justify-between" data-testid="dropdown-save-export">
+                    <span className="flex items-center gap-2">
+                      <Save size={16} />
                       Save & Export
-                    </h4>
-                    <div className="space-y-3">
-                      <Button
-                        onClick={() => saveMutation.mutate()}
-                        disabled={saveMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-primary justify-center"
-                        data-testid="button-save"
-                        title="Save your current work as a version"
-                      >
-                        {saveMutation.isPending ? "Saving..." : "Save Version"}
-                      </Button>
-                      <Button
-                        onClick={handleExport}
-                        className="w-full h-12 spiral-btn spiral-btn-success justify-center"
-                        data-testid="button-export"
-                        title="Export all your work to a file"
-                      >
-                        Export All
-                      </Button>
-                    </div>
-                  </div>
+                    </span>
+                    <ChevronDown size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56">
+                  <DropdownMenuItem
+                    onClick={() => saveMutation.mutate()}
+                    disabled={saveMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Save size={16} className="mr-2" />
+                    {saveMutation.isPending ? "Saving..." : "Save Version"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleExport} className="cursor-pointer">
+                    <Download size={16} className="mr-2" />
+                    Export All
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-                  {/* AI Assistance */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+              {/* AI Assistance Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="h-12 spiral-btn spiral-btn-secondary w-full justify-between" data-testid="dropdown-ai-assistance">
+                    <span className="flex items-center gap-2">
+                      <Wand2 size={16} />
                       AI Assistance
-                    </h4>
-                    <div className="space-y-3">
-                      <Button
-                        onClick={() => handleRewrite("accessibility")}
-                        disabled={rewriteMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-secondary justify-center"
-                        data-testid="button-improve-accessibility"
-                        title="Make your text clearer and easier to read"
-                      >
-                        <Wand2 size={16} className="mr-2" />
-                        {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Clarity)"}
-                      </Button>
-                      <Button
-                        onClick={() => handleRewrite("flow")}
-                        disabled={rewriteMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-secondary justify-center"
-                        data-testid="button-improve-flow"
-                        title="Improve the flow and structure of your writing"
-                      >
-                        <Wand2 size={16} className="mr-2" />
-                        {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
-                      </Button>
-                    </div>
-                  </div>
+                    </span>
+                    <ChevronDown size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56">
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("accessibility")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Wand2 size={16} className="mr-2" />
+                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Clarity)"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("flow")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <Wand2 size={16} className="mr-2" />
+                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-                  {/* Text Formatting */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+              {/* Text Formatting Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="h-12 spiral-btn spiral-btn-tertiary w-full justify-between" data-testid="dropdown-text-formatting">
+                    <span className="flex items-center gap-2">
+                      <FileText size={16} />
                       Text Formatting
-                    </h4>
-                    <div className="space-y-3">
-                      <Button
-                        onClick={() => handleRewrite("format")}
-                        disabled={rewriteMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
-                        data-testid="button-remove-bullets"
-                        title="Convert bullet points to flowing sentences"
-                      >
-                        <FileText size={16} className="mr-2" />
-                        {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
-                      </Button>
-                      <Button
-                        onClick={() => handleRewrite("shorten")}
-                        disabled={rewriteMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
-                        data-testid="button-shorten"
-                        title="Make text more concise while keeping the meaning"
-                      >
-                        <FileText size={16} className="mr-2" />
-                        {rewriteMutation.isPending ? "Shortening..." : "Make Shorter"}
-                      </Button>
-                      <Button
-                        onClick={() => handleRewrite("expand")}
-                        disabled={rewriteMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
-                        data-testid="button-expand"
-                        title="Add more detail and description"
-                      >
-                        <FileText size={16} className="mr-2" />
-                        {rewriteMutation.isPending ? "Expanding..." : "Add More Detail"}
-                      </Button>
-                      <Button
-                        onClick={() => handleRewrite("dialogue")}
-                        disabled={rewriteMutation.isPending}
-                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
-                        data-testid="button-dialogue"
-                        title="Add or improve dialogue and conversation"
-                      >
-                        <FileText size={16} className="mr-2" />
-                        {rewriteMutation.isPending ? "Adding..." : "Add Dialogue"}
-                      </Button>
-                    </div>
-                  </div>
+                    </span>
+                    <ChevronDown size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56">
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("format")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <FileText size={16} className="mr-2" />
+                    {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("shorten")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <FileText size={16} className="mr-2" />
+                    {rewriteMutation.isPending ? "Shortening..." : "Make Shorter"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("expand")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <FileText size={16} className="mr-2" />
+                    {rewriteMutation.isPending ? "Expanding..." : "Add More Detail"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleRewrite("dialogue")}
+                    disabled={rewriteMutation.isPending}
+                    className="cursor-pointer"
+                  >
+                    <FileText size={16} className="mr-2" />
+                    {rewriteMutation.isPending ? "Adding..." : "Add Dialogue"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-                  {/* Voice Features */}
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+              {/* Voice Features Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="h-12 spiral-btn spiral-btn-tertiary w-full justify-between" data-testid="dropdown-voice-features">
+                    <span className="flex items-center gap-2">
+                      <Mic size={16} />
                       Voice Features
-                    </h4>
-                    <div className="space-y-3">
-                      <Button
-                        onClick={isListening ? stopDictation : startDictation}
-                        className={`w-full h-12 spiral-btn justify-center ${isListening ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
-                        data-testid="button-dictation"
-                        title="Speak to write - converts your voice to text"
-                      >
-                        {isListening ? <MicOff size={16} className="mr-2" /> : <Mic size={16} className="mr-2" />}
-                        {isListening ? "Stop Dictation" : "Start Dictation"}
-                      </Button>
-                      <Button
-                        onClick={speakText}
-                        className={`w-full h-12 spiral-btn justify-center ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
-                        data-testid="button-speak"
-                        title="Listen to your writing - reads your text aloud"
-                      >
-                        {isSpeaking ? <VolumeX size={16} className="mr-2" /> : <Volume2 size={16} className="mr-2" />}
-                        {isSpeaking ? "Stop Speaking" : "Speak Text"}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                    </span>
+                    <ChevronDown size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56">
+                  <DropdownMenuItem
+                    onClick={isListening ? stopDictation : startDictation}
+                    className="cursor-pointer"
+                  >
+                    {isListening ? <MicOff size={16} className="mr-2" /> : <Mic size={16} className="mr-2" />}
+                    {isListening ? "Stop Dictation" : "Start Dictation"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={speakText}
+                    className="cursor-pointer"
+                  >
+                    {isSpeaking ? <VolumeX size={16} className="mr-2" /> : <Volume2 size={16} className="mr-2" />}
+                    {isSpeaking ? "Stop Speaking" : "Speak Text"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
 
             {/* Voice Status */}
             {isListening && (
