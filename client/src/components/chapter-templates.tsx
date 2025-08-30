@@ -135,7 +135,7 @@ This experience taught me [key lesson]...`
                       <p className="text-sm text-gray-600 mb-3">{template.description}</p>
                       <Button
                         onClick={() => onTemplateSelect(template.title, template.outline)}
-                        className="w-full spiral-btn spiral-btn-tertiary"
+                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium"
                         data-testid={`template-${template.title.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         Use This Template
@@ -168,7 +168,7 @@ This experience taught me [key lesson]...`
             <Button
               onClick={() => generateTemplateMutation.mutate(customTitle)}
               disabled={generateTemplateMutation.isPending || !customTitle.trim()}
-              className="spiral-btn spiral-btn-primary self-end"
+              className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium self-end"
               data-testid="button-generate-template"
             >
               {generateTemplateMutation.isPending ? "Creating..." : "Generate"}

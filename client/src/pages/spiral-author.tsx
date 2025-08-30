@@ -1211,7 +1211,7 @@ export default function SpiralAuthor() {
                   <Button
                     onClick={() => importMutation.mutate(bookContent)}
                     disabled={importMutation.isPending || !bookContent.trim()}
-                    className="spiral-btn spiral-btn-primary"
+                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium disabled:opacity-50"
                     data-testid="button-import"
                   >
                     {importMutation.isPending ? "Importing..." : "Import & Split Chapters"}
