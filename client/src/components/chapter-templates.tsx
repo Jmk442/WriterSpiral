@@ -168,7 +168,12 @@ This experience taught me [key lesson]...`
             <button
               onClick={() => generateTemplateMutation.mutate(customTitle)}
               disabled={generateTemplateMutation.isPending || !customTitle.trim()}
-              className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 self-end disabled:opacity-50 cursor-pointer"
+              style={{
+                background: 'linear-gradient(to right, rgb(37, 99, 235), rgb(29, 78, 216))',
+                color: 'white',
+                fontWeight: '500'
+              }}
+              className="flex items-center gap-2 h-10 px-4 rounded-lg self-end disabled:opacity-50 cursor-pointer hover:bg-gradient-to-r hover:from-blue-700 hover:to-blue-800 transition-all"
               data-testid="button-generate-template"
             >
               {generateTemplateMutation.isPending ? "Creating..." : "Generate"}
