@@ -22,10 +22,15 @@ export function Navigation() {
   const [location] = useLocation();
 
   const navItems = [
-    { path: "/app", label: "EDITOR", icon: Home },
+    { path: "/app", label: "Editor", icon: Home },
     { path: "/chapters", label: "Chapter Manager", icon: FileText },
     { path: "/podcast", label: "Podcast Studio", icon: Radio },
     { path: "/story-development", label: "Story Development", icon: Users },
+    { path: "/how-to", label: "How-To Guide", icon: HelpCircle },
+    { path: "/inspiration", label: "Inspiration", icon: Lightbulb },
+    { path: "/suggestions", label: "AI Suggestions", icon: Wand2 },
+    { path: "/mind-map", label: "Mind Map", icon: Network },
+    { path: "/adaptive", label: "Adaptive Experience", icon: Accessibility },
   ];
 
   return (
@@ -39,9 +44,9 @@ export function Navigation() {
             return (
               <Link key={item.path} href={item.path}>
                 <Button
-                  variant={isActive ? "default" : "outline"}
-                  className={`flex items-center gap-2 ${
-                    isActive ? "spiral-btn spiral-btn-primary" : ""
+                  variant="outline"
+                  className={`flex items-center gap-2 h-10 px-4 ${
+                    isActive ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700" : "hover:bg-gray-50"
                   }`}
                   data-testid={`nav-${item.path.replace("/", "") || "home"}`}
                 >
