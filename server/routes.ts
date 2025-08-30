@@ -558,6 +558,225 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Extract Story Elements from Chapter
+  app.post("/api/extract-story-elements/:chapterId", async (req, res) => {
+    try {
+      const chapterId = req.params.chapterId;
+      const chapter = await storage.getChapter(chapterId);
+      
+      if (!chapter) {
+        return res.status(404).json({ message: "Chapter not found" });
+      }
+
+      const extractionPrompt = `Analyze this memoir chapter and extract key story elements. Return your response in JSON format with the following structure:
+      {
+        "characters": [
+          {
+            "name": "Character name",
+            "relationship": "Their relationship to the author",
+            "description": "Physical description and characteristics",
+            "personality": "Personality traits and behaviors mentioned",
+            "significance": "Why this person matters to the story"
+          }
+        ],
+        "memories": [
+          {
+            "title": "Brief title for this memory",
+            "type": "place|time|experience|person",
+            "description": "Brief summary of the memory",
+            "details": "Detailed description of what happened",
+            "emotions": "Emotions and feelings associated with this memory",
+            "significance": "Why this memory is important"
+          }
+        ],
+        "themes": ["list of major themes like family, loss, growth, etc"],
+        "places": ["significant locations mentioned"],
+        "timeframes": ["time periods or ages mentioned"]
+      }
+      
+      Focus on concrete people, specific memories, and meaningful moments. Only include elements that are clearly described or emotionally significant.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          { role: "system", content: extractionPrompt },
+          { role: "user", content: `Chapter: "${chapter.title}"\n\n${chapter.content}` }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const extracted = JSON.parse(response.choices[0].message.content || "{}");
+      
+      // Store extracted characters
+      const createdCharacters = [];
+      for (const char of extracted.characters || []) {
+        // Check for existing character with same name
+        const existingChars = await storage.getStoryCharacters(DEFAULT_USER_ID);
+        const existing = existingChars.find(c => 
+          c.name.toLowerCase() === char.name.toLowerCase()
+        );
+        
+        if (!existing) {
+          const newChar = await storage.createStoryCharacter({
+            userId: DEFAULT_USER_ID,
+            name: char.name,
+            relationship: char.relationship || "",
+            description: char.description || "",
+            personality: char.personality || "",
+            memories: `From "${chapter.title}": ${char.significance || ""}`,
+            significance: char.significance || ""
+          });
+          createdCharacters.push(newChar);
+        }
+      }
+
+      // Store extracted memories
+      const createdMemories = [];
+      for (const mem of extracted.memories || []) {
+        const newMemory = await storage.createStoryMemory({
+          userId: DEFAULT_USER_ID,
+          title: mem.title,
+          type: mem.type || "experience",
+          description: mem.description || "",
+          details: mem.details || "",
+          emotions: mem.emotions || "",
+          significance: mem.significance || "",
+          quickNotes: `Extracted from "${chapter.title}"`
+        });
+        createdMemories.push(newMemory);
+      }
+
+      res.json({
+        extracted,
+        created: {
+          characters: createdCharacters.length,
+          memories: createdMemories.length
+        },
+        summary: {
+          themes: extracted.themes || [],
+          places: extracted.places || [],
+          timeframes: extracted.timeframes || []
+        }
+      });
+
+    } catch (error) {
+      console.error("Story extraction error:", error);
+      res.status(500).json({ message: "Failed to extract story elements" });
+    }
+  });
+
+  // Bulk Extract from All Chapters
+  app.post("/api/extract-all-chapters", async (req, res) => {
+    try {
+      const chapters = await storage.getChapters(DEFAULT_USER_ID);
+      let totalCharacters = 0;
+      let totalMemories = 0;
+      const allThemes = new Set();
+      const allPlaces = new Set();
+      
+      for (const chapter of chapters) {
+        try {
+          const extractionPrompt = `Analyze this memoir chapter and extract key story elements. Return your response in JSON format with the following structure:
+          {
+            "characters": [
+              {
+                "name": "Character name",
+                "relationship": "Their relationship to the author",
+                "description": "Physical description and characteristics",
+                "personality": "Personality traits and behaviors mentioned",
+                "significance": "Why this person matters to the story"
+              }
+            ],
+            "memories": [
+              {
+                "title": "Brief title for this memory",
+                "type": "place|time|experience|person",
+                "description": "Brief summary of the memory",
+                "details": "Detailed description of what happened",
+                "emotions": "Emotions and feelings associated with this memory",
+                "significance": "Why this memory is important"
+              }
+            ],
+            "themes": ["list of major themes like family, loss, growth, etc"],
+            "places": ["significant locations mentioned"]
+          }
+          
+          Focus on concrete people, specific memories, and meaningful moments.`;
+
+          const response = await openai.chat.completions.create({
+            model: "gpt-5",
+            messages: [
+              { role: "system", content: extractionPrompt },
+              { role: "user", content: `Chapter: "${chapter.title}"\n\n${chapter.content}` }
+            ],
+            response_format: { type: "json_object" },
+          });
+
+          const extracted = JSON.parse(response.choices[0].message.content || "{}");
+          
+          // Store characters (check for duplicates)
+          for (const char of extracted.characters || []) {
+            const existingChars = await storage.getStoryCharacters(DEFAULT_USER_ID);
+            const existing = existingChars.find(c => 
+              c.name.toLowerCase() === char.name.toLowerCase()
+            );
+            
+            if (!existing) {
+              await storage.createStoryCharacter({
+                userId: DEFAULT_USER_ID,
+                name: char.name,
+                relationship: char.relationship || "",
+                description: char.description || "",
+                personality: char.personality || "",
+                memories: `From "${chapter.title}": ${char.significance || ""}`,
+                significance: char.significance || ""
+              });
+              totalCharacters++;
+            }
+          }
+
+          // Store memories
+          for (const mem of extracted.memories || []) {
+            await storage.createStoryMemory({
+              userId: DEFAULT_USER_ID,
+              title: mem.title,
+              type: mem.type || "experience",
+              description: mem.description || "",
+              details: mem.details || "",
+              emotions: mem.emotions || "",
+              significance: mem.significance || "",
+              quickNotes: `Extracted from "${chapter.title}"`
+            });
+            totalMemories++;
+          }
+
+          // Collect themes and places
+          (extracted.themes || []).forEach(theme => allThemes.add(theme));
+          (extracted.places || []).forEach(place => allPlaces.add(place));
+
+        } catch (chapterError) {
+          console.error(`Error processing chapter ${chapter.title}:`, chapterError);
+        }
+      }
+
+      res.json({
+        processed: chapters.length,
+        created: {
+          characters: totalCharacters,
+          memories: totalMemories
+        },
+        summary: {
+          themes: Array.from(allThemes),
+          places: Array.from(allPlaces)
+        }
+      });
+
+    } catch (error) {
+      console.error("Bulk extraction error:", error);
+      res.status(500).json({ message: "Failed to extract from all chapters" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

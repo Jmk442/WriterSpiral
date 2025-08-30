@@ -48,11 +48,12 @@ interface Usage {
 }
 
 // Sortable Chapter Component
-function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: { 
+function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onExtract, onMoveUp, onMoveDown, canMoveUp, canMoveDown }: { 
   chapter: Chapter; 
   onLoad: (id: string) => void;
   onComplete: (id: string) => void;
   onAnalyze: (id: string, analysisType: string) => void;
+  onExtract: (id: string) => void;
   onMoveUp: (id: string) => void;
   onMoveDown: (id: string) => void;
   canMoveUp: boolean;
@@ -164,6 +165,14 @@ function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onMoveUp, onM
             ⭐
           </button>
         </div>
+        <button
+          onClick={() => onExtract(chapter.id)}
+          className="px-2 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600 transition-colors"
+          data-testid={`button-extract-${chapter.id}`}
+          title="Extract characters and memories for Story Development"
+        >
+          <Users size={12} />
+        </button>
         <button
           onClick={() => onComplete(chapter.id)}
           className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
@@ -545,6 +554,42 @@ export default function SpiralAuthor() {
         description: "Failed to analyze chapter",
         variant: "destructive" 
       });
+    }
+  });
+
+  const extractChapterMutation = useMutation({
+    mutationFn: async (chapterId: string) => {
+      const response = await apiRequest("POST", `/api/extract-story-elements/${chapterId}`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/characters"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/memories"] });
+      toast({ 
+        title: "Story Elements Extracted!", 
+        description: `Added ${data.created.characters} characters and ${data.created.memories} memories to Story Development` 
+      });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to extract story elements", variant: "destructive" });
+    }
+  });
+
+  const extractAllChaptersMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/extract-all-chapters");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/characters"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/memories"] });
+      toast({ 
+        title: "All Chapters Processed!", 
+        description: `Extracted ${data.created.characters} characters and ${data.created.memories} memories from ${data.processed} chapters. Check Story Development!` 
+      });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to extract from all chapters", variant: "destructive" });
     }
   });
 
@@ -1426,7 +1471,21 @@ export default function SpiralAuthor() {
             {/* Chapter Management */}
             <Card>
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold mb-4">Book Chapters</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold">Book Chapters</h3>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => extractAllChaptersMutation.mutate()}
+                      disabled={extractAllChaptersMutation.isPending || chapters.length === 0}
+                      className="spiral-btn spiral-btn-secondary text-xs"
+                      data-testid="button-extract-all"
+                      title="Extract characters and memories from all chapters to populate Story Development"
+                    >
+                      <Users size={14} />
+                      {extractAllChaptersMutation.isPending ? "Extracting..." : "Extract All"}
+                    </Button>
+                  </div>
+                </div>
                 {chaptersLoading ? (
                   <p className="text-gray-500">Loading chapters...</p>
                 ) : chapters.length === 0 ? (
@@ -1449,6 +1508,7 @@ export default function SpiralAuthor() {
                                 toast({ title: "Chapter Complete!", description: `"${chapter.title}" marked as complete` });
                               }}
                               onAnalyze={(id, analysisType) => analyzeChapterMutation.mutate({ chapterId: id, analysisType })}
+                              onExtract={(id) => extractChapterMutation.mutate(id)}
                               onMoveUp={moveChapterUp}
                               onMoveDown={moveChapterDown}
                               canMoveUp={index > 0}
