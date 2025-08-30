@@ -750,19 +750,20 @@ export default function SpiralAuthor() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
-      <div className="spiral-header">
-        <div className="flex justify-between items-center">
+    <div className="min-h-screen bg-gradient-to-br from-purple-400 via-blue-400 to-indigo-500">
+      {/* Header with accessibility buttons */}
+      <div className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4">
+        <div className="max-w-6xl mx-auto px-6 flex justify-between items-center">
           <div>
-            <h1>Spiral Author</h1>
-            <p>Craft your story with AI-powered assistance</p>
+            <h1 className="text-2xl font-bold">Spiral Author</h1>
+            <p className="text-purple-100">Craft your story with AI-powered assistance</p>
           </div>
           
           {/* Top-right accessibility buttons */}
-          <div className="flex gap-2">
+          <div className="flex gap-3">
             <Button
               onClick={() => setShowAccessibilityPanel(true)}
-              className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
+              className="bg-white/20 hover:bg-white/30 text-white border-white/30 flex items-center gap-2"
               data-testid="button-accessibility-top"
               title="Adjust settings for better writing experience"
             >
@@ -771,7 +772,7 @@ export default function SpiralAuthor() {
             </Button>
             <Button
               onClick={() => setFocusMode(true)}
-              className="spiral-btn spiral-btn-tertiary flex items-center gap-2"
+              className="bg-white/20 hover:bg-white/30 text-white border-white/30 flex items-center gap-2"
               data-testid="button-focus-mode-top"
               title="Enter distraction-free writing mode"
             >
@@ -782,11 +783,13 @@ export default function SpiralAuthor() {
         </div>
       </div>
       
-      <div className="p-10">
-        <Navigation />
-        
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          <div className="lg:col-span-2 space-y-6">
+      {/* Main Content - Narrower and Centered */}
+      <div className="flex justify-center py-8">
+        <div className="w-full max-w-4xl bg-white rounded-lg shadow-xl mx-6">
+          <div className="p-8">
+            <Navigation />
+            
+            <div className="mt-8 space-y-6">
             {/* Subscription Status */}
             {usage && (
               <Card className="bg-white/80 backdrop-blur-sm border-2 border-purple-200">
@@ -1299,6 +1302,9 @@ export default function SpiralAuthor() {
             </Card>
           </div>
         </div>
+          </div>
+        </div>
+      </div>
         
         {/* AI Assistant Modal */}
         <AIAssistant
@@ -1333,7 +1339,6 @@ export default function SpiralAuthor() {
             }
           }}
         />
-      </div>
     </div>
   );
 }
