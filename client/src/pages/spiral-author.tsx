@@ -750,9 +750,9 @@ export default function SpiralAuthor() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-400 via-blue-400 to-indigo-500">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
       {/* Header with accessibility buttons */}
-      <div className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4">
+      <div className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-5">
         <div className="max-w-6xl mx-auto px-6 flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-bold">Spiral Author</h1>
@@ -1337,6 +1337,7 @@ export default function SpiralAuthor() {
             }
           }}
         />
+      </div>
     </div>
   );
 }
