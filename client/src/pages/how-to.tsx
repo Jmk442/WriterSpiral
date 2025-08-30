@@ -27,6 +27,17 @@ export default function HowToPage() {
       ]
     },
     {
+      title: "AI Formatting Commands",
+      icon: FileText,
+      content: [
+        "Add 'Remove bullet points and format as paragraphs' to convert lists",
+        "Use 'Convert to narrative text without bullets' for story flow",
+        "Try 'Reformat this as flowing prose' to improve structure",
+        "Ask to 'Remove all lists and write in complete sentences'",
+        "Include specific formatting requests in any rewrite command"
+      ]
+    },
+    {
       title: "Character Development",
       icon: Users,
       content: [

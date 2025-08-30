@@ -16,7 +16,8 @@ import {
   BookOpen,
   Sparkles,
   Target,
-  RefreshCw
+  RefreshCw,
+  Wand2
 } from "lucide-react";
 
 export default function InspirationPage() {
@@ -290,6 +291,39 @@ export default function InspirationPage() {
               </CardContent>
             </Card>
 
+            {/* AI Formatting Guide */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Wand2 className="text-purple-500" />
+                  AI Formatting Commands
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 mb-4">
+                  Use these commands when asking AI to rewrite your text:
+                </p>
+                <div className="space-y-3 text-sm">
+                  <div className="p-3 bg-purple-50 rounded border-l-4 border-purple-400">
+                    <strong className="text-purple-800">Remove bullet points:</strong>
+                    <p className="text-gray-700 mt-1">"Convert these bullet points to flowing paragraph text"</p>
+                  </div>
+                  <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-400">
+                    <strong className="text-blue-800">Format as narrative:</strong>
+                    <p className="text-gray-700 mt-1">"Rewrite this as a story with complete sentences and paragraphs"</p>
+                  </div>
+                  <div className="p-3 bg-green-50 rounded border-l-4 border-green-400">
+                    <strong className="text-green-800">Remove lists:</strong>
+                    <p className="text-gray-700 mt-1">"Transform this list into descriptive paragraphs without bullet points"</p>
+                  </div>
+                  <div className="p-3 bg-orange-50 rounded border-l-4 border-orange-400">
+                    <strong className="text-orange-800">Change structure:</strong>
+                    <p className="text-gray-700 mt-1">"Reorganize this into chronological order with smooth transitions"</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Custom Prompt */}
             <Card>
               <CardHeader>
@@ -302,7 +336,7 @@ export default function InspirationPage() {
                 <Textarea
                   value={customPrompt}
                   onChange={(e) => setCustomPrompt(e.target.value)}
-                  placeholder="Write your own writing prompt or idea..."
+                  placeholder="Write your own writing prompt or formatting instruction..."
                   className="mb-3"
                   data-testid="textarea-custom-prompt"
                 />
