@@ -578,6 +578,24 @@ export function AccessibilityPanel({
               </p>
             </div>
           </div>
+
+          {/* Apply Button */}
+          <div className="flex justify-end gap-3 pt-4 border-t">
+            <Button
+              onClick={onClose}
+              variant="outline"
+              data-testid="button-cancel-accessibility"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={onClose}
+              className="bg-green-600 hover:bg-green-700 text-white"
+              data-testid="button-apply-accessibility"
+            >
+              Apply Settings
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
