@@ -967,32 +967,26 @@ export default function SpiralAuthor() {
 
             {/* Action Buttons - Compact Dropdown Style */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {/* Save & Export Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-12 spiral-btn spiral-btn-primary w-full justify-between" data-testid="dropdown-save-export">
-                    <span className="flex items-center gap-2">
-                      <Save size={16} />
-                      Save & Export
-                    </span>
-                    <ChevronDown size={16} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56">
-                  <DropdownMenuItem
-                    onClick={() => saveMutation.mutate()}
-                    disabled={saveMutation.isPending}
-                    className="cursor-pointer"
-                  >
-                    <Save size={16} className="mr-2" />
-                    {saveMutation.isPending ? "Saving..." : "Save Version"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleExport} className="cursor-pointer">
-                    <Download size={16} className="mr-2" />
-                    Export All
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {/* Save Button */}
+              <Button 
+                onClick={() => saveMutation.mutate()}
+                disabled={saveMutation.isPending}
+                className="h-12 spiral-btn spiral-btn-primary w-full justify-center"
+                data-testid="button-save-version"
+              >
+                <Save size={16} className="mr-2" />
+                {saveMutation.isPending ? "Saving..." : "Save Version"}
+              </Button>
+
+              {/* Export Button */}
+              <Button 
+                onClick={handleExport}
+                className="h-12 spiral-btn spiral-btn-outline w-full justify-center"
+                data-testid="button-export-all"
+              >
+                <Download size={16} className="mr-2" />
+                Export All
+              </Button>
 
               {/* AI Assistance Dropdown */}
               <DropdownMenu>
@@ -1083,10 +1077,8 @@ export default function SpiralAuthor() {
             </div>
 
 
-            {/* Quick Actions */}
             <Card className="bg-white/90 backdrop-blur-sm border border-purple-200">
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold mb-6 text-gray-800">⚡ Quick Actions</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Button
                     onClick={createNewChapter}
