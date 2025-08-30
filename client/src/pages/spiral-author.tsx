@@ -167,33 +167,33 @@ export default function SpiralAuthor() {
   // Default prompts that can be edited
   const defaultPrompts: {[key: string]: string[]} = {
     "writing": [
-      "Make this passage more engaging and emotionally resonant",
-      "Improve the dialogue to sound more natural and authentic", 
-      "Add more sensory details to help readers visualize the scene",
-      "Enhance the pacing to build more tension and interest",
-      "Strengthen the emotional impact of this memory",
-      "Create a compelling summary of this chapter that highlights key events and themes"
+      "Make this more engaging",
+      "Improve the dialogue", 
+      "Add sensory details",
+      "Fix the pacing",
+      "Strengthen the emotion",
+      "Create a bullet point outline"
     ],
     "character": [
-      "Develop the personalities of the people in this story more deeply",
-      "Add more backstory and context for the key figures",
-      "Show how relationships evolved and changed over time", 
-      "Highlight the motivations behind people's actions",
-      "Add dialogue that reveals character personality"
+      "Develop the personalities more",
+      "Add backstory",
+      "Show relationship changes", 
+      "Explain their motivations",
+      "Add character dialogue"
     ],
     "structure": [
-      "Add a compelling opening that draws readers in immediately",
-      "Create smoother transitions between different time periods",
-      "Build toward a more satisfying climax and resolution",
-      "Connect this scene to the overall theme of the memoir", 
-      "Add reflection on what this experience taught me"
+      "Write a compelling opening",
+      "Smooth the transitions",
+      "Build to a better ending",
+      "Connect to main theme", 
+      "Create a chapter outline with key points"
     ],
     "style": [
-      "Make this sound more conversational and personal",
-      "Adapt this for a younger audience while keeping the meaning",
-      "Add more humor and lightness to balance heavy topics",
-      "Make this more formal and polished for publication",
-      "Infuse this with more emotion and vulnerability"
+      "Make this conversational",
+      "Adapt for younger readers",
+      "Add humor",
+      "Make formal/polished",
+      "Add more emotion"
     ]
   };
 
@@ -1219,10 +1219,10 @@ export default function SpiralAuthor() {
                   
                   <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-4">
                     <strong>💡 Tips:</strong><br/>
-                    • Click any prompt to apply it to your current content<br/>
-                    • Use the ✏️ button to edit prompts (including default ones)<br/>
-                    • Add custom prompts with the "+Add" button<br/>
-                    • Delete your custom prompts with the 🗑️ button
+                    • Keep prompts short and specific<br/>
+                    • Ask for formats: "Create an outline" or "Make a bullet list"<br/>
+                    • Be direct: "Add humor" not "Make this funnier somehow"<br/>
+                    • Edit prompts with ✏️ • Add your own with "+Add"
                   </div>
                 </div>
                 )}
