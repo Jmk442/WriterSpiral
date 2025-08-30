@@ -4,8 +4,13 @@ import { Manuscript } from './pages/Manuscript';
 import { SideBySide } from './pages/SideBySide';
 import { Tools } from './pages/Tools';
 import { Settings } from './pages/Settings';
+import { PodcastStudio } from './pages/PodcastStudio';
+import { Suggestions } from './pages/Suggestions';
+import { StoryDevelopment } from './pages/StoryDevelopment';
+import { MindMap } from './pages/MindMap';
+import { ContentStudio } from './pages/ContentStudio';
 import { AccessibilityPanel, AccessibilitySettings } from '@spiral/ui';
-import { BookOpen, FileText, Wrench, Settings as SettingsIcon, Accessibility } from 'lucide-react';
+import { BookOpen, FileText, Wrench, Settings as SettingsIcon, Accessibility, Radio, Brain, Users, Map, Video } from 'lucide-react';
 
 function App() {
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
@@ -60,6 +65,36 @@ function App() {
                     <span>Pro Tools</span>
                   </a>
                 </Link>
+                <Link href="/podcast">
+                  <a className="flex items-center space-x-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md">
+                    <Radio size={16} />
+                    <span>Podcast Studio</span>
+                  </a>
+                </Link>
+                <Link href="/suggestions">
+                  <a className="flex items-center space-x-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md">
+                    <Brain size={16} />
+                    <span>AI Analysis</span>
+                  </a>
+                </Link>
+                <Link href="/story">
+                  <a className="flex items-center space-x-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md">
+                    <Users size={16} />
+                    <span>Story Dev</span>
+                  </a>
+                </Link>
+                <Link href="/mindmap">
+                  <a className="flex items-center space-x-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md">
+                    <Map size={16} />
+                    <span>Mind Map</span>
+                  </a>
+                </Link>
+                <Link href="/content">
+                  <a className="flex items-center space-x-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md">
+                    <Video size={16} />
+                    <span>Content Studio</span>
+                  </a>
+                </Link>
                 <Link href="/settings">
                   <a className="flex items-center space-x-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-md">
                     <SettingsIcon size={16} />
@@ -88,6 +123,11 @@ function App() {
           <Route path="/" component={Manuscript} />
           <Route path="/side-by-side" component={SideBySide} />
           <Route path="/tools" component={Tools} />
+          <Route path="/podcast" component={PodcastStudio} />
+          <Route path="/suggestions" component={Suggestions} />
+          <Route path="/story" component={StoryDevelopment} />
+          <Route path="/mindmap" component={MindMap} />
+          <Route path="/content" component={ContentStudio} />
           <Route path="/settings" component={Settings} />
         </Switch>
       </main>

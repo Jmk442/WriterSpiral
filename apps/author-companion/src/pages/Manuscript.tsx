@@ -51,11 +51,61 @@ export function Manuscript() {
         const content = e.target?.result as string;
         setManuscript({
           title: file.name.replace(/\.[^/.]+$/, ''),
-          content: content.replace(/\n/g, '<br>'),
+          content: content,
           lastModified: new Date().toISOString(),
         });
+        
+        // Auto-split into chapters if content is large
+        autoSplitChapters(content, file.name);
       };
       reader.readAsText(file);
+    }
+  };
+
+  const autoSplitChapters = (content: string, filename: string) => {
+    // Detect chapter markers
+    const chapterMarker = /^(Chapter|CHAPTER)\s*\d+.*$/gm;
+    const lines = content.split('\n');
+    const chapterStarts: Array<{index: number, title: string}> = [];
+    
+    lines.forEach((line: string, index: number) => {
+      if (chapterMarker.test(line.trim())) {
+        chapterStarts.push({
+          index: index,
+          title: line.trim()
+        });
+      }
+    });
+    
+    if (chapterStarts.length > 1) {
+      const chapters = [];
+      
+      // Extract content between chapters
+      for (let i = 0; i < chapterStarts.length; i++) {
+        const currentChapter = chapterStarts[i];
+        const nextChapter = chapterStarts[i + 1];
+        
+        const startLine = currentChapter.index + 1;
+        const endLine = nextChapter ? nextChapter.index : lines.length;
+        
+        const chapterContent = lines.slice(startLine, endLine)
+          .join('\n')
+          .trim();
+        
+        if (chapterContent && chapterContent.length > 10) {
+          chapters.push({
+            title: currentChapter.title,
+            content: chapterContent,
+            wordCount: chapterContent.split(/\s+/).filter(word => word.length > 0).length
+          });
+        }
+      }
+      
+      if (chapters.length > 0) {
+        // Save chapters to localStorage for now
+        localStorage.setItem('author-companion-chapters', JSON.stringify(chapters));
+        alert(`Successfully imported and split into ${chapters.length} chapters!`);
+      }
     }
   };
 
@@ -84,10 +134,10 @@ export function Manuscript() {
                 id="import-manuscript"
               />
               <label htmlFor="import-manuscript">
-                <Button variant="outline" as="span">
+                <span className="inline-flex items-center justify-center rounded-md font-medium transition-colors h-10 px-4 border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 cursor-pointer">
                   <Upload size={16} className="mr-2" />
                   Import
-                </Button>
+                </span>
               </label>
             </div>
             <Button variant="outline" onClick={exportManuscript}>
@@ -122,10 +172,12 @@ export function Manuscript() {
         <div className="mt-6 p-4 bg-blue-50 rounded-lg">
           <h3 className="font-medium text-blue-900 mb-2">Professional Features Available:</h3>
           <ul className="text-sm text-blue-800 space-y-1">
+            <li>• Automatic chapter detection and splitting</li>
             <li>• Side-by-side editing with AI suggestions</li>
             <li>• Character and plot development tools</li>
+            <li>• Podcast and YouTube script generation</li>
             <li>• Professional export formats (PDF, EPUB, DOCX)</li>
-            <li>• Version control and backup management</li>
+            <li>• Advanced mind mapping and story visualization</li>
           </ul>
         </div>
       </div>

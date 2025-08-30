@@ -181,10 +181,10 @@ export function Settings() {
                 id="import-backup"
               />
               <label htmlFor="import-backup">
-                <Button variant="outline" as="span">
+                <span className="inline-flex items-center justify-center rounded-md font-medium transition-colors h-10 px-4 border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 cursor-pointer">
                   <Upload size={16} className="mr-2" />
                   Restore
-                </Button>
+                </span>
               </label>
             </div>
           </div>
