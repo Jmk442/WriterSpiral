@@ -52,7 +52,7 @@ function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onMoveUp, onM
   chapter: Chapter; 
   onLoad: (id: string) => void;
   onComplete: (id: string) => void;
-  onAnalyze: (id: string) => void;
+  onAnalyze: (id: string, analysisType: string) => void;
   onMoveUp: (id: string) => void;
   onMoveDown: (id: string) => void;
   canMoveUp: boolean;
@@ -130,14 +130,40 @@ function SortableChapter({ chapter, onLoad, onComplete, onAnalyze, onMoveUp, onM
         >
           <Play size={12} />
         </button>
-        <button
-          onClick={() => onAnalyze(chapter.id)}
-          className="px-2 py-1 bg-purple-500 text-white text-xs rounded hover:bg-purple-600 transition-colors"
-          data-testid={`button-analyze-chapter-${chapter.id}`}
-          title="Analyze chapter"
-        >
-          <Wand2 size={12} />
-        </button>
+        <div className="flex flex-col gap-1">
+          <button
+            onClick={() => onAnalyze(chapter.id, "plot")}
+            className="px-1 py-1 bg-purple-500 text-white text-xs rounded hover:bg-purple-600 transition-colors"
+            data-testid={`button-analyze-plot-${chapter.id}`}
+            title="Analyze plot and story structure"
+          >
+            📖
+          </button>
+          <button
+            onClick={() => onAnalyze(chapter.id, "character")}
+            className="px-1 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
+            data-testid={`button-analyze-character-${chapter.id}`}
+            title="Analyze character development"
+          >
+            👤
+          </button>
+          <button
+            onClick={() => onAnalyze(chapter.id, "flow")}
+            className="px-1 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
+            data-testid={`button-analyze-flow-${chapter.id}`}
+            title="Analyze writing flow and readability"
+          >
+            🌊
+          </button>
+          <button
+            onClick={() => onAnalyze(chapter.id, "comprehensive")}
+            className="px-1 py-1 bg-orange-500 text-white text-xs rounded hover:bg-orange-600 transition-colors"
+            data-testid={`button-analyze-all-${chapter.id}`}
+            title="Complete analysis (all aspects)"
+          >
+            ⭐
+          </button>
+        </div>
         <button
           onClick={() => onComplete(chapter.id)}
           className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition-colors"
@@ -1385,7 +1411,7 @@ export default function SpiralAuthor() {
                               onComplete={(id) => {
                                 toast({ title: "Chapter Complete!", description: `"${chapter.title}" marked as complete` });
                               }}
-                              onAnalyze={(id) => analyzeChapterMutation.mutate({ chapterId: id, analysisType: "comprehensive" })}
+                              onAnalyze={(id, analysisType) => analyzeChapterMutation.mutate({ chapterId: id, analysisType })}
                               onMoveUp={moveChapterUp}
                               onMoveDown={moveChapterDown}
                               canMoveUp={index > 0}
