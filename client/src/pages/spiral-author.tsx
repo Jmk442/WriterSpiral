@@ -1737,25 +1737,61 @@ export default function SpiralAuthor() {
           </div>
         )}
 
-        {/* Bottom Navigation - Duplicate of top for easy access */}
+        {/* Bottom Navigation - Complete duplicate to avoid scrolling */}
         <div className="mt-8 pt-6 border-t border-purple-200">
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/app">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-editor-bottom">
+                <BookOpen size={16} />
+                Editor
+              </Button>
+            </Link>
             <Link href="/chapters">
-              <Button variant="outline" className="flex items-center gap-2" data-testid="nav-chapters-bottom">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-chapters-bottom">
                 <FileText size={16} />
                 Chapter Manager
               </Button>
             </Link>
             <Link href="/podcast">
-              <Button variant="outline" className="flex items-center gap-2" data-testid="nav-podcast-bottom">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-podcast-bottom">
                 <Radio size={16} />
                 Podcast Studio
               </Button>
             </Link>
             <Link href="/story-development">
-              <Button variant="outline" className="flex items-center gap-2" data-testid="nav-story-bottom">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-story-bottom">
                 <Users size={16} />
                 Story Development
+              </Button>
+            </Link>
+            <Link href="/how-to">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-howto-bottom">
+                <HelpCircle size={16} />
+                How-To Guide
+              </Button>
+            </Link>
+            <Link href="/inspiration">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-inspiration-bottom">
+                <Lightbulb size={16} />
+                Inspiration
+              </Button>
+            </Link>
+            <Link href="/suggestions">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-suggestions-bottom">
+                <Wand2 size={16} />
+                AI Suggestions
+              </Button>
+            </Link>
+            <Link href="/mind-map">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-mindmap-bottom">
+                <Brain size={16} />
+                Mind Map
+              </Button>
+            </Link>
+            <Link href="/adaptive">
+              <Button className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800" data-testid="nav-adaptive-bottom">
+                <Accessibility size={16} />
+                Adaptive Experience
               </Button>
             </Link>
           </div>
