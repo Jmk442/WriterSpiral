@@ -885,7 +885,7 @@ export default function SpiralAuthor() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
       <div className="spiral-header">
-        <div className="max-w-[850px] mx-auto px-8">
+        <div className="max-w-[1200px] mx-auto px-8">
           <div className="flex justify-between items-center">
             <div>
               <h1>Spiral Author</h1>
@@ -1492,60 +1492,6 @@ export default function SpiralAuthor() {
               </CardContent>
             </Card>
 
-            {/* Chapter Management */}
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold">Book Chapters</h3>
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => extractAllChaptersMutation.mutate()}
-                      disabled={extractAllChaptersMutation.isPending || chapters.length === 0}
-                      className="spiral-btn spiral-btn-secondary text-xs"
-                      data-testid="button-extract-all"
-                      title="Extract characters and memories from all chapters to populate Story Development"
-                    >
-                      <Users size={14} />
-                      {extractAllChaptersMutation.isPending ? "Extracting..." : "Extract All"}
-                    </Button>
-                  </div>
-                </div>
-                {chaptersLoading ? (
-                  <p className="text-gray-500">Loading chapters...</p>
-                ) : chapters.length === 0 ? (
-                  <p className="text-gray-500">No chapters yet. Import a book to get started!</p>
-                ) : (
-                  <div className="max-h-96 overflow-y-auto">
-                    <DndContext
-                      sensors={sensors}
-                      collisionDetection={closestCenter}
-                      onDragEnd={handleDragEnd}
-                    >
-                      <SortableContext items={chapters.map(c => c.id)} strategy={verticalListSortingStrategy}>
-                        <div className="space-y-3">
-                          {chapters.map((chapter: Chapter, index) => (
-                            <SortableChapter
-                              key={chapter.id}
-                              chapter={chapter}
-                              onLoad={(id) => loadChapterMutation.mutate(id)}
-                              onComplete={(id) => {
-                                toast({ title: "Chapter Complete!", description: `"${chapter.title}" marked as complete` });
-                              }}
-                              onAnalyze={(id, analysisType) => analyzeChapterMutation.mutate({ chapterId: id, analysisType })}
-                              onExtract={(id) => extractChapterMutation.mutate(id)}
-                              onMoveUp={moveChapterUp}
-                              onMoveDown={moveChapterDown}
-                              canMoveUp={index > 0}
-                              canMoveDown={index < chapters.length - 1}
-                            />
-                          ))}
-                        </div>
-                      </SortableContext>
-                    </DndContext>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
         </div>
         
         {/* AI Assistant Modal */}

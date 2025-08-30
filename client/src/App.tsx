@@ -11,6 +11,7 @@ import SuggestionsPage from "@/pages/suggestions";
 import MindMapPage from "@/pages/mind-map";
 import AdaptiveExperiencePage from "@/pages/adaptive-experience";
 import StoryDevelopmentPage from "@/pages/story-development";
+import ChapterManager from "@/pages/chapter-manager";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/mind-map" component={MindMapPage} />
       <Route path="/adaptive" component={AdaptiveExperiencePage} />
       <Route path="/story-development" component={StoryDevelopmentPage} />
+      <Route path="/chapters" component={ChapterManager} />
       <Route component={NotFound} />
     </Switch>
   );
