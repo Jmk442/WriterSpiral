@@ -964,131 +964,143 @@ export default function SpiralAuthor() {
               />
             </div>
 
-            {/* Action Buttons - Organized Sections */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* Save & Export */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Save & Export</h4>
-                <div className="space-y-2">
-                  <Button
-                    onClick={() => saveMutation.mutate()}
-                    disabled={saveMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-primary"
-                    data-testid="button-save"
-                    title="Save your current work as a version"
-                  >
-                    {saveMutation.isPending ? "Saving..." : "Save Version"}
-                  </Button>
-                  <Button
-                    onClick={handleExport}
-                    className="w-full spiral-btn spiral-btn-success"
-                    data-testid="button-export"
-                    title="Export all your work to a file"
-                  >
-                    Export All
-                  </Button>
-                </div>
-              </div>
+            {/* Action Buttons - Clean Organized Layout */}
+            <Card className="bg-white/90 backdrop-blur-sm border border-purple-200">
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                  {/* Save & Export */}
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+                      Save & Export
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => saveMutation.mutate()}
+                        disabled={saveMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-primary justify-center"
+                        data-testid="button-save"
+                        title="Save your current work as a version"
+                      >
+                        {saveMutation.isPending ? "Saving..." : "Save Version"}
+                      </Button>
+                      <Button
+                        onClick={handleExport}
+                        className="w-full h-12 spiral-btn spiral-btn-success justify-center"
+                        data-testid="button-export"
+                        title="Export all your work to a file"
+                      >
+                        Export All
+                      </Button>
+                    </div>
+                  </div>
 
-              {/* AI Tools */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">AI Assistance</h4>
-                <div className="space-y-2">
-                  <Button
-                    onClick={() => handleRewrite("accessibility")}
-                    disabled={rewriteMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-secondary"
-                    data-testid="button-improve-accessibility"
-                    title="Make your text clearer and easier to read"
-                  >
-                    <Wand2 size={16} />
-                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Clarity)"}
-                  </Button>
-                  <Button
-                    onClick={() => handleRewrite("flow")}
-                    disabled={rewriteMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-secondary"
-                    data-testid="button-improve-flow"
-                    title="Improve the flow and structure of your writing"
-                  >
-                    <Wand2 size={16} />
-                    {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
-                  </Button>
-                </div>
-              </div>
+                  {/* AI Assistance */}
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+                      AI Assistance
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => handleRewrite("accessibility")}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-secondary justify-center"
+                        data-testid="button-improve-accessibility"
+                        title="Make your text clearer and easier to read"
+                      >
+                        <Wand2 size={16} className="mr-2" />
+                        {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Clarity)"}
+                      </Button>
+                      <Button
+                        onClick={() => handleRewrite("flow")}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-secondary justify-center"
+                        data-testid="button-improve-flow"
+                        title="Improve the flow and structure of your writing"
+                      >
+                        <Wand2 size={16} className="mr-2" />
+                        {rewriteMutation.isPending ? "Improving..." : "AI Rewrite (Flow)"}
+                      </Button>
+                    </div>
+                  </div>
 
-              {/* Text Formatting */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Text Formatting</h4>
-                <div className="space-y-2">
-                  <Button
-                    onClick={() => handleRewrite("format")}
-                    disabled={rewriteMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-tertiary"
-                    data-testid="button-remove-bullets"
-                    title="Convert bullet points to flowing sentences"
-                  >
-                    <FileText size={16} />
-                    {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
-                  </Button>
-                  <Button
-                    onClick={() => handleRewrite("shorten")}
-                    disabled={rewriteMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-tertiary"
-                    data-testid="button-shorten"
-                    title="Make text more concise while keeping the meaning"
-                  >
-                    <FileText size={16} />
-                    {rewriteMutation.isPending ? "Shortening..." : "Make Shorter"}
-                  </Button>
-                  <Button
-                    onClick={() => handleRewrite("expand")}
-                    disabled={rewriteMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-tertiary"
-                    data-testid="button-expand"
-                    title="Add more detail and description"
-                  >
-                    <FileText size={16} />
-                    {rewriteMutation.isPending ? "Expanding..." : "Add More Detail"}
-                  </Button>
-                  <Button
-                    onClick={() => handleRewrite("dialogue")}
-                    disabled={rewriteMutation.isPending}
-                    className="w-full spiral-btn spiral-btn-tertiary"
-                    data-testid="button-dialogue"
-                    title="Add or improve dialogue and conversation"
-                  >
-                    <FileText size={16} />
-                    {rewriteMutation.isPending ? "Adding..." : "Add Dialogue"}
-                  </Button>
-                </div>
-              </div>
+                  {/* Text Formatting */}
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+                      Text Formatting
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={() => handleRewrite("format")}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
+                        data-testid="button-remove-bullets"
+                        title="Convert bullet points to flowing sentences"
+                      >
+                        <FileText size={16} className="mr-2" />
+                        {rewriteMutation.isPending ? "Converting..." : "Remove Bullet Points"}
+                      </Button>
+                      <Button
+                        onClick={() => handleRewrite("shorten")}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
+                        data-testid="button-shorten"
+                        title="Make text more concise while keeping the meaning"
+                      >
+                        <FileText size={16} className="mr-2" />
+                        {rewriteMutation.isPending ? "Shortening..." : "Make Shorter"}
+                      </Button>
+                      <Button
+                        onClick={() => handleRewrite("expand")}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
+                        data-testid="button-expand"
+                        title="Add more detail and description"
+                      >
+                        <FileText size={16} className="mr-2" />
+                        {rewriteMutation.isPending ? "Expanding..." : "Add More Detail"}
+                      </Button>
+                      <Button
+                        onClick={() => handleRewrite("dialogue")}
+                        disabled={rewriteMutation.isPending}
+                        className="w-full h-12 spiral-btn spiral-btn-tertiary justify-center"
+                        data-testid="button-dialogue"
+                        title="Add or improve dialogue and conversation"
+                      >
+                        <FileText size={16} className="mr-2" />
+                        {rewriteMutation.isPending ? "Adding..." : "Add Dialogue"}
+                      </Button>
+                    </div>
+                  </div>
 
-              {/* Voice Tools */}
-              <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-600 uppercase tracking-wide">Voice Features</h4>
-                <div className="space-y-2">
-                  <Button
-                    onClick={isListening ? stopDictation : startDictation}
-                    className={`w-full spiral-btn ${isListening ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
-                    data-testid="button-dictation"
-                    title="Speak to write - converts your voice to text"
-                  >
-                    {isListening ? <MicOff size={16} /> : <Mic size={16} />}
-                    {isListening ? "Stop Dictation" : "Start Dictation"}
-                  </Button>
-                  <Button
-                    onClick={speakText}
-                    className={`w-full spiral-btn ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
-                    data-testid="button-speak"
-                    title="Listen to your writing - reads your text aloud"
-                  >
-                    {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                    {isSpeaking ? "Stop Speaking" : "Speak Text"}
-                  </Button>
+                  {/* Voice Features */}
+                  <div className="space-y-4">
+                    <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide border-b border-gray-200 pb-2">
+                      Voice Features
+                    </h4>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={isListening ? stopDictation : startDictation}
+                        className={`w-full h-12 spiral-btn justify-center ${isListening ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
+                        data-testid="button-dictation"
+                        title="Speak to write - converts your voice to text"
+                      >
+                        {isListening ? <MicOff size={16} className="mr-2" /> : <Mic size={16} className="mr-2" />}
+                        {isListening ? "Stop Dictation" : "Start Dictation"}
+                      </Button>
+                      <Button
+                        onClick={speakText}
+                        className={`w-full h-12 spiral-btn justify-center ${isSpeaking ? 'spiral-btn-danger' : 'spiral-btn-tertiary'}`}
+                        data-testid="button-speak"
+                        title="Listen to your writing - reads your text aloud"
+                      >
+                        {isSpeaking ? <VolumeX size={16} className="mr-2" /> : <Volume2 size={16} className="mr-2" />}
+                        {isSpeaking ? "Stop Speaking" : "Speak Text"}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
             {/* Voice Status */}
             {isListening && (
@@ -1108,35 +1120,35 @@ export default function SpiralAuthor() {
             )}
 
             {/* Quick Actions */}
-            <Card className="bg-white/80 backdrop-blur-sm border border-purple-200">
+            <Card className="bg-white/90 backdrop-blur-sm border border-purple-200">
               <CardContent className="pt-6">
-                <h3 className="text-lg font-semibold mb-4">✍️ Quick Actions</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                <h3 className="text-lg font-semibold mb-6 text-gray-800">⚡ Quick Actions</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Button
                     onClick={createNewChapter}
-                    className="spiral-btn spiral-btn-primary"
+                    className="h-12 spiral-btn spiral-btn-primary justify-center"
                     data-testid="button-new-chapter"
                     title="Save current text as a new chapter"
                   >
-                    <Plus size={16} />
+                    <Plus size={16} className="mr-2" />
                     New Chapter
                   </Button>
                   <Button
                     onClick={clearEditor}
-                    className="spiral-btn spiral-btn-outline"
+                    className="h-12 spiral-btn spiral-btn-outline justify-center"
                     data-testid="button-clear-editor"
                     title="Clear all text to start fresh"
                   >
-                    <RotateCcw size={16} />
+                    <RotateCcw size={16} className="mr-2" />
                     Clear Editor
                   </Button>
                   <Button
                     onClick={openAIAssistant}
-                    className="spiral-btn spiral-btn-secondary"
+                    className="h-12 spiral-btn spiral-btn-secondary justify-center"
                     data-testid="button-ai-assistant"
                     title="Get AI help with your writing"
                   >
-                    <Wand2 size={16} />
+                    <Wand2 size={16} className="mr-2" />
                     AI Assistant
                   </Button>
                 </div>
