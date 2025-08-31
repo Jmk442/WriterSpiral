@@ -9,6 +9,7 @@
   "dependencies": {
     "@spiral/ui": "workspace:*", 
     "@spiral/config": "workspace:*",
+    "@spiral/shared": "workspace:*",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "wouter": "^3.0.0",

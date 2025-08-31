@@ -9,6 +9,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
       '@spiral/ui': path.resolve(__dirname, '../../packages/ui'),
       '@spiral/config': path.resolve(__dirname, '../../packages/config'),
+      '@spiral/shared': path.resolve(__dirname, '../../packages/shared'),
     },
   },
   server: {

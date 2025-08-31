@@ -1,0 +1,97 @@
+[BEGIN PROMPT]
+Goal
+Make this repo run as two independent apps in Replit (separate preview URLs), but with a shared code package so fixes land in both. Do not refactor features; only wiring, scripts, and minimal scaffolding as needed.
+
+App paths (keep these):
+- Journal: apps/spiral-journal
+- Author:  apps/author-companion
+- Shared:  packages/shared  (create if missing)
+
+Hard rules
+- Bind dev servers to 0.0.0.0 (never localhost) with fixed ports:
+  - Journal -> 3000
+  - Author  -> 3001
+- No landing-page merges. Each app loads at its own Replit URL root.
+- If something is ambiguous, STOP and print file+line.
+
+Tasks
+
+A) Author Companion: fix routing and dev server
+1) In apps/author-companion/package.json set scripts exactly:
+{
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3001 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3001 --strictPort"
+  }
+}
+2) In apps/author-companion/vite.config.(ts|js) ensure:
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+export default defineConfig({
+  plugins: [react()],
+  server:  { host: true, port: 3001, strictPort: true, open: false },
+  preview: { host: true, port: 3001, strictPort: true }
+})
+3) Create/ensure minimal entry:
+- src/main.(tsx|jsx) mounts <App /> to #root
+- src/App.(tsx|jsx) has a default route “/” (React Router or Wouter). If none exists, add:
+  export default function App(){ return <div>Author Companion ✓</div>; }
+4) Search repo for literal "localhost:3001" and replace with relative URLs (e.g., "/api"). List changes.
+
+B) Spiral Journal: confirm dev server
+1) In apps/spiral-journal/package.json ensure:
+{
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort"
+  }
+}
+2) If a vite.config exists, mirror the server/preview block (host:true, port:3000, strictPort:true, open:false).
+
+C) Shared code package (single source of truth)
+1) Create packages/shared with package.json:
+{
+  "name": "@spiral/shared",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "private": true
+}
+2) Add packages/shared/src/index.ts and export a small example:
+  export const brand = { primary: '#FFD42A' }  // keep simple placeholder
+3) Wire local linking using npm workspaces at root:
+- If root package.json lacks workspaces, add:
+{
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "devDependencies": { "concurrently": "^8.2.0" },
+  "scripts": {
+    "dev:journal": "npm run dev -w apps/spiral-journal",
+    "dev:author":  "npm run dev -w apps/author-companion",
+    "dev:all":     "concurrently \"npm run dev:journal\" \"npm run dev:author\""
+  }
+}
+4) In each app’s package.json, add dependency:
+"@spiral/shared": "workspace:*"
+5) Run install so workspace links are created.
+
+D) Verification (perform and print results)
+1) Start Author only:
+   npm run dev -w apps/author-companion
+   Expect Vite to show “Local: http://0.0.0.0:3001/”. Replit should display a *.replit.dev button. Do not open localhost.
+2) Start Journal only:
+   npm run dev -w apps/spiral-journal  (same behavior on port 3000)
+3) Bonus: Start both:
+   npm run dev:all
+4) In each app, import something from @spiral/shared (e.g., use brand.primary) to confirm shared package works. Do not change UI beyond a tiny text/color proof.
+
+Output
+- List files edited/created.
+- Confirm both preview URLs load (no 404s, no localhost).
+- Confirm shared pkg compiled in both apps.
+
+Stop immediately if any step requires major refactor and print the exact blocker.
+[END PROMPT]

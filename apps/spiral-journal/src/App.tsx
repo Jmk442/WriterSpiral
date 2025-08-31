@@ -4,6 +4,7 @@ import { Journal } from './pages/Journal';
 import { MemoirExport } from './pages/MemoirExport';
 import { Settings } from './pages/Settings';
 import { AccessibilityPanel, AccessibilitySettings } from '@spiral/ui';
+// import { brand } from '@spiral/shared';
 import { BookOpen, FileText, Settings as SettingsIcon, Accessibility } from 'lucide-react';
 
 function App() {

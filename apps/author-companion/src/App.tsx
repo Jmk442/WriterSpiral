@@ -10,6 +10,7 @@ import { StoryDevelopment } from './pages/StoryDevelopment';
 import { MindMap } from './pages/MindMap';
 import { ContentStudio } from './pages/ContentStudio';
 import { AccessibilityPanel, AccessibilitySettings } from '@spiral/ui';
+// import { brand } from '@spiral/shared';
 import { BookOpen, FileText, Wrench, Settings as SettingsIcon, Accessibility, Radio, Brain, Users, Map, Video } from 'lucide-react';
 
 function App() {
