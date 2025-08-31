@@ -1,0 +1,2 @@
+{ "scripts": { "dev": "tsx server/index.ts" } }
+
