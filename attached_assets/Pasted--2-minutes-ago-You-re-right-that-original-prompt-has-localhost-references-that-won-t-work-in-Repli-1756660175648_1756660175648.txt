@@ -1,0 +1,246 @@
+
+2 minutes ago
+You're right - that original prompt has localhost references that won't work in Replit. Here's the corrected version with proper Replit configuration:
+
+CORRECTED MONOREPO PROMPT FOR REPLIT
+Replit Prompt — Scaffold Two Apps (Journal + Author Companion)
+
+You are Replit Ghostwriter. Create a monorepo with two separate web apps that work properly with Replit's preview system.
+
+Critical Replit Configuration Changes:
+
+Replace ALL localhost references with 0.0.0.0 binding
+Use --host 0.0.0.0 --strictPort for Vite commands
+Journal runs on port 3000, Author Companion on port 3001
+Each app gets its own Replit preview URL
+Monorepo Structure
+/apps
+  /spiral-journal
+    /src          (React app)
+    package.json
+    vite.config.ts
+  /author-companion
+    /src          (React app)
+    package.json
+    vite.config.ts
+/packages
+  /ui             (shared components)
+  /config         (shared configs)
+/server           (Express backend - shared)
+package.json      (root)
+Phase 1: Root Configuration
+File: package.json (root)
+
+{
+  "name": "spiral-monorepo",
+  "private": true,
+  "scripts": {
+    "dev:journal": "cd apps/spiral-journal && npm run dev",
+    "dev:author": "cd apps/author-companion && npm run dev",
+    "dev:server": "NODE_ENV=development tsx server/index.ts",
+    "dev:all": "npx concurrently --names 'SERVER,JOURNAL,AUTHOR' --prefix-colors 'green,purple,blue' 'npm run dev:server' 'npm run dev:journal' 'npm run dev:author'",
+    "install:all": "npm install && cd apps/spiral-journal && npm install && cd ../author-companion && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "tsx": "^4.0.0"
+  }
+}
+Phase 2: Journal App Configuration
+File: apps/spiral-journal/package.json
+
+{
+  "name": "spiral-journal",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "wouter": "^3.0.0",
+    "@tanstack/react-query": "^5.0.0",
+    "lucide-react": "^0.400.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.0.0",
+    "vite": "^5.0.0",
+    "typescript": "^5.0.0",
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0"
+  }
+}
+File: apps/spiral-journal/vite.config.ts
+
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true,        // binds to 0.0.0.0
+    port: 3000,
+    strictPort: true,
+    open: false,       // don't open localhost
+    proxy: {
+      '/api': {
+        target: 'http://0.0.0.0:5000',
+        changeOrigin: true
+      }
+    }
+  },
+  preview: {
+    host: true,
+    port: 3000,
+    strictPort: true
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@ui': path.resolve(__dirname, '../../packages/ui')
+    }
+  }
+});
+Phase 3: Author Companion Configuration
+File: apps/author-companion/package.json
+
+{
+  "name": "author-companion",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3001 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3001 --strictPort"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "wouter": "^3.0.0",
+    "@tanstack/react-query": "^5.0.0",
+    "lucide-react": "^0.400.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.0.0",
+    "vite": "^5.0.0",
+    "typescript": "^5.0.0",
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0"
+  }
+}
+File: apps/author-companion/vite.config.ts
+
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true,        // binds to 0.0.0.0
+    port: 3001,
+    strictPort: true,
+    open: false,       // don't open localhost
+    proxy: {
+      '/api': {
+        target: 'http://0.0.0.0:5000',
+        changeOrigin: true
+      }
+    }
+  },
+  preview: {
+    host: true,
+    port: 3001,
+    strictPort: true
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@ui': path.resolve(__dirname, '../../packages/ui')
+    }
+  }
+});
+Phase 4: Backend Configuration
+File: server/index.ts
+
+import express from 'express';
+import cors from 'cors';
+const app = express();
+const PORT = process.env.PORT || 5000;
+app.use(cors({
+  origin: [
+    'http://0.0.0.0:3000',
+    'http://0.0.0.0:3001',
+    /\.replit\.dev$/  // Allow all Replit preview URLs
+  ],
+  credentials: true
+}));
+app.use(express.json());
+// API routes
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`);
+});
+Phase 5: Startup Script
+File: .replit_run.sh
+
+#!/bin/bash
+echo "🚀 Starting Spiral Platform on Replit..."
+echo "📓 Journal: Port 3000 (Webview #1)"
+echo "📚 Author: Port 3001 (Webview #2)"
+echo "🔌 API Server: Port 5000"
+echo ""
+# Install if needed
+if [ ! -d "node_modules" ]; then
+  echo "Installing dependencies..."
+  npm run install:all
+fi
+# Start everything
+npm run dev:all
+Phase 6: API Client Configuration
+File: apps/spiral-journal/src/lib/api.ts
+
+// Use relative paths, not localhost
+const API_BASE = '/api';
+export async function apiRequest(endpoint: string, options?: RequestInit) {
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options?.headers
+    }
+  });
+  
+  if (!response.ok) {
+    throw new Error(`API error: ${response.statusText}`);
+  }
+  
+  return response.json();
+}
+Phase 7: Test Commands
+# Make executable
+chmod +x .replit_run.sh
+# Test individually
+npm run dev:journal   # Opens on Replit preview for port 3000
+npm run dev:author    # Opens on Replit preview for port 3001
+# Run everything
+./replit_run.sh
+Critical Rules for Replit:
+NEVER use localhost anywhere
+ALWAYS bind to 0.0.0.0 or use host: true
+ALWAYS use --strictPort to prevent port conflicts
+NEVER use open: true in Vite config
+Use relative paths /api for API calls, not full URLs
+Each app opens in its own Replit webview tab
+What This Fixes:
+✅ No localhost references
+✅ Proper 0.0.0.0 binding for Replit
+✅ Separate preview URLs for each app
+✅ API proxy configuration that works with Replit
+✅ CORS configured for Replit preview domains
