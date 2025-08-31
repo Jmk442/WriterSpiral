@@ -1,0 +1,273 @@
+Replit Prompt — Scaffold Two Apps (Journal + Author Companion)
+
+You are Replit Ghostwriter. Create a monorepo with two separate web apps and a small shared lib:
+
+apps/spiral-journal — healing/wellbeing journaling app with optional “turn into memoir” export.
+
+apps/author-companion — author’s companion for full manuscripts, side-by-side rewriting, pro editing tools.
+
+packages/ui — shared React components, hooks, and utility styles.
+
+Tech stack
+
+Frontend: React + Vite + TypeScript, TailwindCSS.
+
+Backend: Node.js + Express + TypeScript.
+
+Database: SQLite via Prisma (file-based, portable on Replit).
+
+Auth: Email-less dev auth (local first); stub for future OAuth.
+
+File handling: Local storage (/uploads) with service abstraction for future S3.
+
+TTS/read-back: Wrap Web Speech API in browser; provide server adapter stub for future cloud TTS.
+
+LLM adapter: Single interface packages/ui/src/llm.ts with mock + OpenAI-compatible stub (no keys hardcoded).
+
+Monorepo setup
+
+Package manager: pnpm
+
+Scripts at root:
+
+pnpm dev → runs both apps + API servers with concurrently
+
+pnpm db:push → prisma migrate dev for both apps
+
+pnpm lint, pnpm build
+
+Root structure
+/apps
+  /spiral-journal
+    /api      (Express)
+    /web      (React)
+  /author-companion
+    /api
+    /web
+/packages
+  /ui         (shared components/hooks/utils)
+  /config     (eslint, tsconfig, tailwind preset)
+
+App 1 — Spiral Journal (healing & wellbeing)
+
+Goal: frictionless daily journaling with accessibility, plus Export to Memoir (outline + chapterizer).
+
+Core features (MVP)
+
+New Entry / Edit / Tag / Search.
+
+Focus Mode (distraction-free).
+
+Accessibility Panel (font size, contrast, spacing).
+
+Read-Back (TTS) with selectable voice & speed.
+
+Mood + Context: quick sliders/toggles to mark entries (mood, energy, triggers).
+
+Guided Prompts: dropdown with short, gentle prompts (healing, reflection, gratitude).
+
+Memoir Export:
+
+Generate outline from selected entries (group by tag/date/mood).
+
+Create “chapter” documents from grouped entries.
+
+Export: Markdown, DOCX, EPub (stub function; implement Markdown first).
+
+Data model (Prisma)
+model User { id String @id @default(cuid()) createdAt DateTime @default(now()) }
+model Entry {
+  id String @id @default(cuid())
+  userId String
+  title String
+  content String
+  tags String[] @default([])
+  mood Int?        // 1-5
+  energy Int?      // 1-5
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ChapterPlan {
+  id String @id @default(cuid())
+  userId String
+  title String
+  entryIds String[]  // references Entry.id
+  outline Json
+  createdAt DateTime @default(now())
+}
+
+UI pages (Journal)
+
+/ Dashboard (today’s prompt, recent entries, quick add).
+
+/entry/:id Editor (dual-pane: text + tools sidebar).
+
+/prompts Prompt library (filterable).
+
+/export Memoir export wizard (select entries → outline → chapters → export).
+
+Acceptance tests (high level)
+
+Create/edit/save entry offline → persists locally then syncs to SQLite.
+
+Toggle accessibility settings → persist per user.
+
+TTS works with at least one default voice.
+
+Export wizard produces a Markdown file with chapter headings.
+
+App 2 — Author Companion (manuscripts & pro tools)
+
+Goal: upload/import manuscripts; side-by-side original vs rewrite; productivity tools; podcast/YouTube prep.
+
+Core features (MVP)
+
+Project Home: create/import manuscript (Markdown/DOCX import; start with Markdown).
+
+Side-by-Side Editor: left = original, right = rewrite; copy-across buttons per paragraph/selection.
+
+Prompt Drawer (quick tools) with one-click actions:
+
+Fact Checker (stub: extract claims, list sources to verify; no live web calls yet).
+
+Synonym Explorer (thesaurus suggestions in-place).
+
+Reader Level analyzer (Flesch-Kincaid + SMOG; show grade & tips).
+
+Student / Paper mode (tighten argument, citations placeholders).
+
+Idea Inspiration (what-if prompts, beat suggestions).
+
+Flow Suggestions (sentence rhythm, transitions).
+
+Read-Back Voices: selectable voices for performance read; speed/pitch controls.
+
+Podcast Draft: generate episode outline & cold-open from a chapter.
+
+YouTube Script View: turn chapter into 3-act video script with thumbnail hooks & CTA.
+
+Notes & Ideas Repository: quick capture; link notes to sections; searchable.
+
+Data model (Prisma)
+model Project {
+  id String @id @default(cuid())
+  userId String
+  title String
+  createdAt DateTime @default(now())
+}
+model Document {
+  id String @id @default(cuid())
+  projectId String
+  kind String   // "manuscript" | "chapter" | "note"
+  title String
+  content String // Markdown
+  meta Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+UI pages (Companion)
+
+/ Projects list + “New Project / Import”.
+
+/project/:id Overview (toc, notes, tools panel).
+
+/project/:id/editor Side-by-side editor with Prompt Drawer.
+
+/project/:id/podcast Podcast outline generator (export Markdown).
+
+/project/:id/youtube 3-act script generator (export Markdown).
+
+LLM prompts (implement as functions, no vendor lock)
+
+rewrite(selection, {tone, readingLevel, style})
+
+factCheck(extracts) → returns list of claims + suggested sources to verify (no web calls in MVP).
+
+synonyms(phrase) → ranked alternatives with usage notes.
+
+readerLevel(summary) → metrics + adjustments.
+
+ideas(context) → beats, alt angles, what-ifs.
+
+flowPass(paragraph) → joins/chops, transitions, varied sentence length.
+
+podcastOutline(chapter) → episode beats + intro/outro.
+
+youtubeScript(chapter) → hook, act 1–3, thumbnail ideas, CTA.
+
+Acceptance tests (high level)
+
+Import Markdown → split into chapters → editable.
+
+Side-by-side editor allows selection → rewrite → copy-across.
+
+Reader-level analyzer returns metrics & human-readable tips.
+
+Podcast/YouTube views generate exportable Markdown.
+
+Shared package (packages/ui)
+
+Components: Button, Card, Drawer, Modal, SplitPane, Toolbar, TagInput, VoiceControls.
+
+Hooks: useTTS(), useReaderLevel(), useLocalSync(), useLLM().
+
+Styles: Tailwind preset; focus-visible, high-contrast themes.
+
+Developer UX
+
+Seed script to create sample data in both apps (pnpm seed).
+
+Feature flags via .env (ENABLE_TTS, ENABLE_LLM_MOCK).
+
+Error boundaries + toasts for failed saves.
+
+Logging: minimal server logs; client console warnings on failed LLM calls.
+
+Security & privacy (MVP)
+
+Local dev auth (single user) with clear TODO for production.
+
+Content stays local/DB; no third-party calls by default.
+
+Upload size limit 5MB; sanitize markdown.
+
+Commands to generate now
+
+Init pnpm workspaces, TypeScript configs, Tailwind preset.
+
+Scaffold both apps (web+api) with the routes/pages above.
+
+Create Prisma schemas and migrations for both; wire to SQLite files.
+
+Implement minimal UI for each page with placeholders and mocked LLM responses.
+
+Provide README at root with:
+
+how to run, seed, and where to add API keys later
+
+folder tour
+
+next steps checklist.
+
+Return with:
+
+File tree
+
+Generated scripts in package.json
+
+Any follow-up instructions to run both apps on Replit.
+
+Stretch goals (do not block MVP)
+
+EPub/DOCX export (use a server util; start with Markdown export).
+
+Simple beta-share links (read-only project preview).
+
+Import DOCX → Markdown (pipeline placeholder, real converter later).
+
+Basic “diff view” for changes between versions.
+
+End of prompt.
+
+If you want, I can also give you two separate single-app prompts (one per app) for when you want to spin them up independently.

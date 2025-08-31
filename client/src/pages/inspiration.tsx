@@ -150,7 +150,7 @@ export default function InspirationPage() {
                   </p>
                 </div>
                 
-                <div className="flex gap-2 flex-wrap">
+                <div className="flex gap-2 flex-wrap mb-4">
                   <Button
                     onClick={() => generatePromptMutation.mutate("memory")}
                     className="spiral-btn spiral-btn-secondary"
@@ -196,6 +196,35 @@ export default function InspirationPage() {
                     </Button>
                   )}
                 </div>
+                
+                {/* Apply Button */}
+                {generatedPrompt && (
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => {
+                        // Store the prompt for use in journal
+                        localStorage.setItem('spiral-current-prompt', generatedPrompt);
+                        // Navigate to journal
+                        window.location.href = '/app';
+                      }}
+                      className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium"
+                      data-testid="button-apply-prompt"
+                    >
+                      <BookOpen size={16} className="mr-2" />
+                      Apply to Journal
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        navigator.clipboard.writeText(generatedPrompt);
+                        toast({ title: "Copied!", description: "Prompt copied to clipboard" });
+                      }}
+                      variant="outline"
+                      data-testid="button-copy-prompt"
+                    >
+                      Copy
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -304,21 +333,25 @@ export default function InspirationPage() {
                   Use these commands when asking AI to rewrite your text:
                 </p>
                 <div className="space-y-3 text-sm">
-                  <div className="p-3 bg-purple-50 rounded border-l-4 border-purple-400">
-                    <strong className="text-purple-800">Remove bullet points:</strong>
-                    <p className="text-gray-700 mt-1">"Convert these bullet points to flowing paragraph text"</p>
-                  </div>
                   <div className="p-3 bg-blue-50 rounded border-l-4 border-blue-400">
-                    <strong className="text-blue-800">Format as narrative:</strong>
-                    <p className="text-gray-700 mt-1">"Rewrite this as a story with complete sentences and paragraphs"</p>
+                    <strong className="text-blue-800">Gentle reflection:</strong>
+                    <p className="text-gray-700 mt-1">"Help me reflect on this experience with gentle, healing language"</p>
                   </div>
                   <div className="p-3 bg-green-50 rounded border-l-4 border-green-400">
-                    <strong className="text-green-800">Remove lists:</strong>
-                    <p className="text-gray-700 mt-1">"Transform this list into descriptive paragraphs without bullet points"</p>
+                    <strong className="text-green-800">Flow naturally:</strong>
+                    <p className="text-gray-700 mt-1">"Rewrite this so my thoughts flow naturally, like I'm talking to a trusted friend"</p>
                   </div>
-                  <div className="p-3 bg-orange-50 rounded border-l-4 border-orange-400">
-                    <strong className="text-orange-800">Change structure:</strong>
-                    <p className="text-gray-700 mt-1">"Reorganize this into chronological order with smooth transitions"</p>
+                  <div className="p-3 bg-purple-50 rounded border-l-4 border-purple-400">
+                    <strong className="text-purple-800">Process emotions:</strong>
+                    <p className="text-gray-700 mt-1">"Help me process these feelings in a way that honors my experience"</p>
+                  </div>
+                  <div className="p-3 bg-indigo-50 rounded border-l-4 border-indigo-400">
+                    <strong className="text-indigo-800">Find meaning:</strong>
+                    <p className="text-gray-700 mt-1">"Help me understand what this experience taught me about myself"</p>
+                  </div>
+                  <div className="p-3 bg-teal-50 rounded border-l-4 border-teal-400">
+                    <strong className="text-teal-800">Organize thoughts:</strong>
+                    <p className="text-gray-700 mt-1">"Help me organize these thoughts in a way that feels clear and peaceful"</p>
                   </div>
                 </div>
               </CardContent>

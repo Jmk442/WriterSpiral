@@ -1,0 +1,54 @@
+Cool. Here’s a **copy-paste matrix** you can give Replit (and keep for yourself). It’s blunt: what lives where, what’s shared, and any gotchas.
+
+---
+
+# Spiral Studio — Feature Split Matrix
+
+| Category        | Feature                                      | Spiral Journal (healing + memoir) | Writer’s Assistant (pro) | Shared (`packages/ui`) | Notes                                                          |
+| --------------- | -------------------------------------------- | --------------------------------: | -----------------------: | ---------------------: | -------------------------------------------------------------- |
+| Core Writing    | Rich text editor (calm toolbar)              |                                 ✅ |                        ✅ |                      ✅ | Assistant exposes more tools via flags.                        |
+| Core Writing    | Chapter/entry create/edit/delete             |                                 ✅ |                        ✅ |                        | Journal = entries/chapters lite; Assistant = manuscript scale. |
+| Core Writing    | Reorder chapters (basic)                     |                                 ✅ |                          |                        | Journal = light reorder for memoir export only.                |
+| Core Writing    | Advanced reordering (multi-move/TOC ops)     |                                   |                        ✅ |                        | Assistant only.                                                |
+| Import/Export   | Import **full** manuscript (auto-split)      |                                   |                        ✅ |                        | Journal import limited to small entries/chapters.              |
+| Import/Export   | Export (Markdown → DOCX/EPUB later)          |                                 ✅ |                        ✅ |                      ✅ | Shared export pipeline; app-specific presets.                  |
+| Versions        | Version control (snapshots)                  |                                 ✅ |                        ✅ |                      ✅ | Same primitives; different UI.                                 |
+| AI — Rewrites   | Accessibility/clarity/shorten/simplify       |                                 ✅ |                        ✅ |                      ✅ | Journal defaults gentle; Assistant offers stronger styles.     |
+| AI — Rewrites   | Expand/dialogue/format/style shifts          |                                   |                        ✅ |                        | Creative/editorial power tools.                                |
+| AI — Assistant  | Context-aware plot/character/flow/continuity |                                   |                        ✅ |                        | Pro guidance lives in Assistant.                               |
+| AI — Prompts    | Custom prompts (guardrailed)                 |                                 ✅ |                        ✅ |                      ✅ | Journal: reflective; Assistant: creative/technical.            |
+| AI — Analysis   | Chapter analysis (plot/character/flow)       |                                   |                        ✅ |                        | Reports + suggestions.                                         |
+| AI — Extraction | Characters, themes, places, timelines        |                                   |                        ✅ |                        | Drives maps and continuity.                                    |
+| Templates       | Prebuilt memoir/experience templates         |                                 ✅ |                          |                        | Early memories, relationships, challenges, turning points.     |
+| Templates       | AI custom templates (by genre/theme)         |                                   |                        ✅ |                        | Pro structuring.                                               |
+| Prompts/Ideas   | Prompt bank (reflection)                     |                                 ✅ |                          |                        | Healing/insight prompts.                                       |
+| Story Dev       | Character profiles, asset management         |                                   |                        ✅ |                        | Manuscript-scale management.                                   |
+| Maps            | Mind map (lite: memories/themes)             |                                 ✅ |                          |                        | Simple node map.                                               |
+| Maps            | Mind map (pro: relations/cross-refs)         |                                   |                        ✅ |                        | Graph with links, filters.                                     |
+| Readability     | Reading level checker (baseline)             |                                 ✅ |                        ✅ |                      ✅ | Assistant can show advanced indices.                           |
+| Accessibility   | Focus mode, large text, contrast             |                                 ✅ |                        ✅ |                      ✅ | Name it **Accessibility & Comfort** (no ND jargon).            |
+| Accessibility   | Text-to-speech (voices, speed)               |                                 ✅ |                        ✅ |                      ✅ | Shared `useTTS()` hook.                                        |
+| Accessibility   | Voice commands/dictation                     |                                 ✅ |                        ✅ |                      ✅ | Shared hook; per-app commands differ.                          |
+| UI              | Theme customizer & font/layout controls      |                                 ✅ |                        ✅ |                      ✅ | Journal defaults calmer palette.                               |
+| Nav             | Multi-page + bottom nav (reduce scrolling)   |                                 ✅ |                          |                        | Journal ergonomics priority.                                   |
+| Manager         | Chapter manager (dedicated interface)        |                                 ✅ |                        ✅ |                        | Depth differs by app.                                          |
+| Suggestions     | Suggestions page (comprehensive)             |                                   |                        ✅ |                        | Aggregated AI feedback hub.                                    |
+| Usage           | Usage tracking (basic)                       |                                 ✅ |                          |                        | Avoid surprises mid-session.                                   |
+| Usage           | Usage tracking (detailed/plan limits)        |                                   |                        ✅ |                        | Pro quotas/limits.                                             |
+| Data            | Local storage, backup/restore                |                                 ✅ |                        ✅ |                        | Keep privacy; optional cloud later.                            |
+| Media           | Podcast studio (chapter → script/audio)      |                                   |                        ✅ |                        | Production feature.                                            |
+| Media           | YouTube script (3-act, hooks, CTA)           |                                   |                        ✅ |                        | Lives with podcast tools.                                      |
+| Controls        | Auto-save                                    |            ❌ (manual save only)\* |          ✅ (when stable) |                        | \*Manual save safer for journalling use.                       |
+
+---
+
+## Implementation cues for Replit (paste under the matrix)
+
+* Journal = **calm, simple, safe**. Fewer buttons, softer defaults, reflection-first.
+* Assistant = **full-power workstation**. Side-by-side editor, pro analyses, production exports.
+* Shared components in `packages/ui` use **feature flags** to render “lite vs pro” modes.
+* Label settings as **Accessibility & Comfort** (focus, fonts, contrast, TTS, voice). Avoid diagnostic terms in UI or code comments.
+
+**Action:** Organize code and menus to match this matrix. Keep apps separate in `/apps/...`, share only via `packages/ui`.
+
+If you want, I can also drop this into a `FEATURE_SPLIT.md` with a short intro so Ghostwriter can reference it while coding.
