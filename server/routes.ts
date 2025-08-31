@@ -866,24 +866,14 @@ HOST2: [Response with personality]
 
 Make it feel authentic and conversational, not corporate or overly polished.`;
 
-        // Using placeholder for now - will be replaced with Anthropic once API key is provided
-        const script = `HOST1: Welcome back to Memoir Moments! I'm excited to dive into this chapter with you today.
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [{ role: "user", content: prompt }],
+          max_tokens: 4000,
+          temperature: 0.8
+        });
 
-HOST2: Absolutely! "${chapter.title}" really caught my attention. There's something so authentic about the way this story unfolds.
-
-HOST1: I completely agree. What struck me most was how the author captures that moment when everything changes. You know that feeling when you're standing at the threshold of something new?
-
-HOST2: Yes! And the details about the morning routine - the coffee, the sunlight through the window - it really grounds you in that moment. It's those small, everyday details that make memoir writing so powerful.
-
-HOST1: Exactly. It's not just about the big events, it's about how we experience them. The way they describe the mix of excitement and fear about starting their memoir... I think a lot of our listeners can relate to that.
-
-HOST2: Speaking of that, I love how honest they are about the challenge of deciding which stories matter most. That's such a universal struggle for anyone trying to make sense of their life experiences.
-
-HOST1: That's what makes this chapter so compelling. It's not just about writing - it's about having the courage to excavate and share the deepest parts of yourself.
-
-[Script continues with natural conversation about the chapter themes...]`;
-
-        console.log("Generated podcast script for:", chapter.title);
+        const script = completion.choices[0]?.message?.content || "Script generation failed";
 
         // Update the episode with the generated script
         await storage.updatePodcastEpisode(episode.id, {

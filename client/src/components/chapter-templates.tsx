@@ -135,7 +135,7 @@ This experience taught me [key lesson]...`
                       <p className="text-sm text-gray-600 mb-3">{template.description}</p>
                       <Button
                         onClick={() => onTemplateSelect(template.title, template.outline)}
-                        className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium"
+                        className="w-full spiral-btn spiral-btn-tertiary"
                         data-testid={`template-${template.title.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         Use This Template
@@ -149,7 +149,7 @@ This experience taught me [key lesson]...`
         </div>
 
         <div className="border-t pt-4">
-          <h4 className="text-lg font-semibold mb-3 flex items-center gap-2">
+          <h4 className="font-semibold mb-3 flex items-center gap-2">
             <Sparkles className="text-yellow-500" />
             AI Custom Template
           </h4>
@@ -168,7 +168,7 @@ This experience taught me [key lesson]...`
             <Button
               onClick={() => generateTemplateMutation.mutate(customTitle)}
               disabled={generateTemplateMutation.isPending || !customTitle.trim()}
-              className="flex items-center gap-2 h-10 px-4 text-white font-medium rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 self-end"
+              className="spiral-btn spiral-btn-primary self-end"
               data-testid="button-generate-template"
             >
               {generateTemplateMutation.isPending ? "Creating..." : "Generate"}

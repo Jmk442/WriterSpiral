@@ -28,7 +28,7 @@ import {
   ChevronRight,
   Radio
 } from "lucide-react";
-import type { Chapter, PodcastEpisode } from '@shared/schema';
+import type { Chapter } from '@shared/schema';
 import { apiRequest } from "@/lib/queryClient";
 
 // Voice options for AI hosts
@@ -73,14 +73,19 @@ const PODCAST_FORMATS = [
   }
 ];
 
-// Helper function to safely parse hostVoices JSON
-const parseHostVoices = (hostVoicesStr: string): string[] => {
-  try {
-    return JSON.parse(hostVoicesStr);
-  } catch {
-    return ["nova", "onyx"]; // fallback
-  }
-};
+interface PodcastEpisode {
+  id: string;
+  chapterId: string;
+  chapterTitle: string;
+  title: string;
+  format: string;
+  hosts: string[];
+  script: string;
+  audioUrl?: string;
+  duration?: number;
+  status: 'draft' | 'generating' | 'ready' | 'error';
+  createdAt: string;
+}
 
 export default function PodcastStudio() {
   const { toast } = useToast();
@@ -108,7 +113,7 @@ export default function PodcastStudio() {
       format: string;
       hostVoices: string[];
       customPrompt?: string;
-    }) => apiRequest('POST', '/api/podcast/generate', data),
+    }) => apiRequest('/api/podcast/generate', 'POST', data),
     onSuccess: () => {
       toast({ title: "Podcast Generated!", description: "Your AI conversation is ready to listen to" });
       queryClient.invalidateQueries({ queryKey: ['/api/podcast-episodes'] });
@@ -119,35 +124,10 @@ export default function PodcastStudio() {
   });
 
   const generateAudioMutation = useMutation({
-    mutationFn: (episodeId: string) => apiRequest('POST', `/api/podcast/${episodeId}/audio`),
+    mutationFn: (episodeId: string) => apiRequest(`/api/podcast/${episodeId}/audio`, 'POST'),
     onSuccess: () => {
       toast({ title: "Audio Generated!", description: "Your podcast episode is ready for download" });
       queryClient.invalidateQueries({ queryKey: ['/api/podcast-episodes'] });
-    }
-  });
-
-  const createSampleChapterMutation = useMutation({
-    mutationFn: () => apiRequest('POST', '/api/chapters', {
-      userId: 'default',
-      title: 'Chapter 1: A New Beginning',
-      content: `The morning sun filtered through the kitchen window as I sat with my first cup of coffee, contemplating the journey that had brought me to this moment. It was January 15th, 2020, and everything was about to change.
-
-I had spent months preparing for this day - the day I would finally start writing my memoir. The idea had been percolating in my mind for years, but it wasn't until my daughter asked me about our family history during Thanksgiving dinner that I realized how many stories I had yet to tell.
-
-Growing up in small-town Michigan, I never imagined my life would take the turns it did. From working in my father's hardware store to eventually becoming a teacher, then a principal, and finally finding my calling as a writer - each chapter of my life seemed to build upon the last.
-
-The hardest part wasn't remembering the events; it was deciding which stories mattered most. Which moments shaped not just my life, but the lives of those around me? Which experiences could offer wisdom, comfort, or inspiration to others walking similar paths?
-
-As I opened my laptop and placed my fingers on the keys, I felt a familiar mix of excitement and trepidation. This was more than just writing - this was excavating the deepest parts of my life and presenting them with honesty and vulnerability.
-
-The cursor blinked expectantly on the blank page. I took a deep breath, closed my eyes for a moment, and began to type...`,
-      wordCount: 234,
-      status: 'pending',
-      orderIndex: 0
-    }),
-    onSuccess: () => {
-      toast({ title: "Sample Chapter Created!", description: "You now have a chapter to create podcast episodes from" });
-      queryClient.invalidateQueries({ queryKey: ['/api/chapters'] });
     }
   });
 
@@ -208,50 +188,18 @@ The cursor blinked expectantly on the blank page. I took a deep breath, closed m
                 {/* Chapter Selection */}
                 <div className="space-y-2">
                   <Label>Select Chapter</Label>
-                  {chapters.length === 0 ? (
-                    <div className="p-4 border border-dashed border-gray-300 rounded-lg text-center">
-                      <MessageCircle className="mx-auto mb-2 text-gray-400" size={24} />
-                      <p className="text-sm text-gray-600 mb-3">No chapters available yet</p>
-                      <div className="space-y-2">
-                        <Button 
-                          size="sm" 
-                          className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 w-full"
-                          onClick={() => window.location.href = '/chapter-manager'}
-                        >
-                          Import Your Chapters
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          className="w-full"
-                          onClick={() => createSampleChapterMutation.mutate()}
-                          disabled={createSampleChapterMutation.isPending}
-                        >
-                          {createSampleChapterMutation.isPending ? (
-                            <>
-                              <RefreshCw className="animate-spin mr-1" size={14} />
-                              Creating...
-                            </>
-                          ) : (
-                            'Create Sample Chapter'
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <Select value={selectedChapter} onValueChange={setSelectedChapter}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a chapter to convert..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {chapters.map((chapter) => (
-                          <SelectItem key={chapter.id} value={chapter.id}>
-                            {chapter.title} ({chapter.wordCount} words)
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
+                  <Select value={selectedChapter} onValueChange={setSelectedChapter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a chapter to convert..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {chapters.map((chapter) => (
+                        <SelectItem key={chapter.id} value={chapter.id}>
+                          {chapter.title} ({chapter.wordCount} words)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Format Selection */}
@@ -347,26 +295,23 @@ The cursor blinked expectantly on the blank page. I took a deep breath, closed m
                 </div>
 
                 {/* Generate Button */}
-                {chapters.length > 0 && (
-                  <Button
-                    onClick={handleGeneratePodcast}
-                    disabled={generatePodcastMutation.isPending || !selectedChapter}
-                    className="w-full h-12 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 font-semibold"
-                    data-testid="button-generate-podcast"
-                  >
-                    {generatePodcastMutation.isPending ? (
-                      <>
-                        <RefreshCw className="animate-spin mr-2" size={16} />
-                        Generating Professional Podcast...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="mr-2" size={16} />
-                        GENERATE PODCAST EPISODE
-                      </>
-                    )}
-                  </Button>
-                )}
+                <Button
+                  onClick={handleGeneratePodcast}
+                  disabled={generatePodcastMutation.isPending || !selectedChapter}
+                  className="w-full h-12 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
+                >
+                  {generatePodcastMutation.isPending ? (
+                    <>
+                      <RefreshCw className="animate-spin mr-2" size={16} />
+                      Generating Conversation...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2" size={16} />
+                      Generate Podcast Episode
+                    </>
+                  )}
+                </Button>
               </CardContent>
             </Card>
           </div>
@@ -424,7 +369,7 @@ The cursor blinked expectantly on the blank page. I took a deep breath, closed m
                               </Badge>
                               
                               <span className="text-sm text-gray-500">
-                                {parseHostVoices(episode.hostVoices).length} host{parseHostVoices(episode.hostVoices).length > 1 ? 's' : ''}
+                                {episode.hosts.length} host{episode.hosts.length > 1 ? 's' : ''}
                               </span>
                               
                               {episode.duration && (

@@ -1,100 +1,63 @@
-# Spiral Monorepo - AI-Powered Writing Platform
+# Spiral Author - AI-Powered Memoir Writing Platform
 
 ## Overview
 
-The Spiral platform has evolved from a single memoir writing app into a comprehensive monorepo containing two specialized writing applications that share common UI components and configurations. This architecture provides focused experiences for different writing needs while maintaining consistency and accessibility across both platforms.
+Spiral Author is a comprehensive memoir writing and editing platform that combines traditional word processing capabilities with modern AI-powered features. The application provides users with tools for structured memoir creation, including chapter management, AI-assisted rewriting, version control, and usage tracking with subscription-based limitations.
 
-**Spiral Journal**: Daily journaling with memoir export capabilities, designed for personal reflection, healing, and wellbeing.
-
-**Author Companion**: Professional manuscript development with side-by-side editing, AI-powered rewriting, and content creation tools for podcasts and videos.
+The platform is designed as a full-stack web application that enables users to write, organize, and refine their life stories through an intuitive interface with professional-grade editing tools.
 
 ## User Preferences
 
-- Preferred communication style: Simple, everyday language
-- Accessibility-first design with neurodivergent-friendly interfaces
-- No dropdown menus covering text content - use dedicated popup modals instead
-- Calm color schemes (avoid red flashing/pulsing) - use blue for active states
-- Navigation duplication at top and bottom to prevent death scrolling
-- Clean, organized layouts with minimal cognitive load
+Preferred communication style: Simple, everyday language.
 
-## Monorepo Architecture
+## System Architecture
 
-### Package Structure
-```
-/apps
-   /spiral-journal       → Daily journaling + memoir export
-   /author-companion     → Manuscript companion + professional tools
-/packages
-   /ui                   → Shared components (Editor, TTS, AccessibilityPanel)
-   /config               → Shared Tailwind + TypeScript configurations
-```
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript for type safety and modern development practices
+- **Routing**: Wouter for lightweight client-side routing
+- **UI Framework**: shadcn/ui components built on Radix UI primitives for accessibility and consistency
+- **Styling**: Tailwind CSS with custom CSS variables for theming and responsive design
+- **Rich Text Editing**: Quill.js integration for advanced text editing capabilities
+- **State Management**: TanStack Query (React Query) for server state management and caching
+- **Form Handling**: React Hook Form with Zod validation for robust form management
 
-### Shared Components (@spiral/ui)
-- **Editor**: Quill.js-based rich text editor with consistent toolbar
-- **TTS**: Text-to-speech functionality with play/pause/stop controls
-- **AccessibilityPanel**: Comprehensive accessibility settings including focus mode, voice commands, font sizing, and neurodivergent-friendly options
-- **UI Primitives**: Button, Card, Switch, Slider, Label, Select components
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework for REST API endpoints
+- **Language**: TypeScript for full-stack type safety
+- **Database ORM**: Drizzle ORM for type-safe database operations
+- **Database**: PostgreSQL configured through Neon serverless database
+- **Session Management**: Express sessions with PostgreSQL session store
+- **Build System**: Vite for development and ESBuild for production bundling
 
-### Shared Configuration (@spiral/config)
-- **Tailwind Config**: Consistent color schemes, typography, and responsive breakpoints
-- **TypeScript Config**: Shared compilation settings and path aliases
-- **Theme System**: Purple/blue color palette with accessibility considerations
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL with four main tables:
+  - Users: Authentication and subscription management
+  - Chapters: Individual memoir sections with metadata
+  - Versions: Document version control and backup system
+  - Usage: Monthly usage tracking for subscription limits
+- **Schema Management**: Drizzle Kit for migrations and schema synchronization
+- **Session Storage**: PostgreSQL-backed session store for user authentication
 
-## Application Architectures
+### Authentication and Authorization
+- **Session-based Authentication**: Server-side sessions with secure cookie management
+- **User Management**: Simple username/password authentication with plan-based access control
+- **Authorization**: Subscription tier validation for feature access (free vs premium plans)
+- **Usage Tracking**: Real-time monitoring of AI rewrites and version saves against plan limits
 
-### Spiral Journal
-**Purpose**: Daily journaling with memoir export capabilities
-**Target Users**: Individuals focused on personal reflection, healing, and life documentation
-**Key Features**:
-- Daily journal entry creation and management
-- Rich text editing with TTS support
-- Memoir export functionality (chronological organization)
-- Data import/export and backup management
-- Local storage-based data persistence
+### External Service Integrations
+- **AI Processing**: OpenAI GPT integration for content rewriting and enhancement
+- **Database Hosting**: Neon PostgreSQL serverless database for scalable data storage
+- **CDN Integration**: Quill.js loaded from CDN for rich text editing capabilities
+- **Font Services**: Google Fonts integration for typography consistency
 
-**Technical Stack**:
-- React 18 + TypeScript
-- Wouter for client-side routing
-- Vite development server (port 3000)
-- Local storage for data persistence
-- Shared UI components from @spiral/ui
+### Key Architectural Decisions
 
-### Author Companion  
-**Purpose**: Professional manuscript development and content creation
-**Target Users**: Authors, writers, and content creators working on manuscripts
-**Key Features**:
-- Manuscript import and management
-- Side-by-side editing with AI suggestions
-- Professional tool suite (character development, world building, timeline management)
-- Content format conversion (podcast scripts, YouTube outlines)
-- Professional export formats (PDF, EPUB, DOCX)
+**Monorepo Structure**: Shared TypeScript types and schemas between client and server ensure type safety across the entire application stack, reducing runtime errors and improving developer experience.
 
-**Technical Stack**:
-- React 18 + TypeScript
-- Wouter for client-side routing  
-- Vite development server (port 3001)
-- Local storage for manuscript data
-- Shared UI components from @spiral/ui
-- AI integration for content suggestions
+**Memory Storage Fallback**: In-memory storage implementation provides development flexibility and serves as a backup when database connections are unavailable, ensuring application reliability.
 
-## Key Architectural Decisions
+**Component-Based UI**: shadcn/ui component system provides consistent design patterns while maintaining flexibility for customization and theming.
 
-**Monorepo Structure**: Separate apps eliminate mode switching confusion while maximizing code reuse through shared packages. Each app has a focused purpose and user experience.
+**Query-Based State Management**: TanStack Query handles server state, caching, and synchronization, reducing boilerplate code and improving user experience through optimistic updates.
 
-**Shared UI Components**: Common Editor, TTS, and AccessibilityPanel components ensure consistent accessibility and user experience across both applications.
-
-**Local Storage Strategy**: Both applications use browser localStorage for data persistence, with comprehensive backup and restore functionality to maintain user control over their data.
-
-**Accessibility-First Design**: All shared components follow neurodivergent-friendly design principles including calm colors, clear navigation, and comprehensive accessibility settings.
-
-**No Backend Dependencies**: Both applications operate entirely client-side, reducing complexity and ensuring user privacy and data ownership.
-
-## Recent Changes (January 2025)
-
-- Transitioned from single Spiral Author app to monorepo architecture
-- Created two distinct applications with focused user experiences  
-- Extracted shared components into @spiral/ui package
-- Implemented consistent accessibility features across both apps
-- Fixed navigation issues with bottom-page button duplication
-- Replaced problematic dropdown menus with popup modals
-- Updated color schemes to use calm blue instead of red for active states
+**Usage-Based Subscription Model**: Built-in usage tracking and limit enforcement supports freemium business model with clear upgrade paths for users.
