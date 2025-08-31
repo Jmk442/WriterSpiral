@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import path from "path";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -45,6 +46,25 @@ app.use((req, res, next) => {
 
     res.status(status).json({ message });
     throw err;
+  });
+
+  // Route-based serving for different apps
+  app.get('/journal/*', async (req, res, next) => {
+    try {
+      const journalIndexPath = path.resolve(import.meta.dirname, '..', 'apps', 'journal', 'index.html');
+      res.sendFile(journalIndexPath);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get('/writer-assistant/*', async (req, res, next) => {
+    try {
+      const authorIndexPath = path.resolve(import.meta.dirname, '..', 'apps', 'author', 'index.html');
+      res.sendFile(authorIndexPath);
+    } catch (error) {
+      next(error);
+    }
   });
 
   // importantly only setup vite in development and after

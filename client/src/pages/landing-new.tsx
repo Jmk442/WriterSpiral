@@ -198,7 +198,7 @@ export default function LandingPage() {
                 })}
               </div>
               
-              <Link href="/app">
+              <Link href="/journal">
                 <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium" data-testid="button-start-journaling">
                   Start Journaling
                   <ArrowRight size={16} className="ml-2" />
@@ -231,22 +231,15 @@ export default function LandingPage() {
                 })}
               </div>
               
-              <Button 
-                onClick={() => {
-                  const authorWindow = window.open('http://localhost:3001', '_blank');
-                  if (!authorWindow || authorWindow.closed) {
-                    alert('Author Companion is not running yet. Please start it by running:\n\ncd apps/author-companion\nnpm run dev\n\nThen try this button again.');
-                  }
-                }}
-                className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium" 
-                data-testid="button-start-writing"
-              >
-                Open Author Companion
-                <ArrowRight size={16} className="ml-2" />
-              </Button>
-              <p className="text-xs text-gray-600 text-center mt-2">
-                Start Author Companion separately: <code className="bg-gray-100 px-1 rounded text-xs">cd apps/author-companion && npm run dev</code>
-              </p>
+              <Link href="/writer-assistant">
+                <Button 
+                  className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium" 
+                  data-testid="button-start-writing"
+                >
+                  Open Author Companion
+                  <ArrowRight size={16} className="ml-2" />
+                </Button>
+              </Link>
             </Card>
           </div>
 
