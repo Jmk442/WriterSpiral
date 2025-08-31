@@ -3,20 +3,16 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import LandingPage from "@/pages/landing-new";
-import SpiralJournal from "@/pages/spiral-journal";
-import HowToPage from "@/pages/how-to";
-import InspirationPage from "@/pages/inspiration";
-import NotFound from "@/pages/not-found";
+import LandingPage from "./pages/LandingPage";
+import SpiralJournal from "./pages/SpiralJournal";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/app" component={SpiralJournal} />
-      <Route path="/how-to" component={HowToPage} />
-      <Route path="/inspiration" component={InspirationPage} />
-      <Route component={NotFound} />
+      <Route path="/journal" component={SpiralJournal} />
+      <Route component={SpiralJournal} />
     </Switch>
   );
 }
