@@ -46,7 +46,7 @@ Opens on http://localhost:5000
 cd apps/author-companion
 npm run dev
 ```
-Opens on http://localhost:3001
+Opens on port 3001 (accessible via Replit webview)
 
 ## 🏗️ Architecture
 
