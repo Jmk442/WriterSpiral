@@ -1,0 +1,218 @@
+🚀 Unified Monorepo Rebuild Prompt for Replit
+
+You are Replit Ghostwriter. Perform a complete rollback and rebuild from scratch, creating a working monorepo with two separate Vite React apps on Replit. Follow each instruction exactly—no assumptions, no “Option B”.
+
+🎯 Goals
+
+Monorepo structure:
+
+/apps
+  /spiral-journal       -> Vite React on port 3000
+  /author-companion     -> Vite React on port 3001
+/packages (optional)    -> shared code (e.g. UI components) if needed later
+/server (optional)      -> Express backend (port 5000) for API endpoints
+package.json            -> root scripts
+.replit                 -> run script that launches both apps
+
+
+Bind EVERYTHING to 0.0.0.0 with --strictPort. Never use localhost.
+
+No landing pages or proxies for now. Two independent preview URLs: one for journal, one for author.
+
+Root scripts: dev:journal, dev:author, and dev:all (runs both via concurrently).
+
+Provide a simple Express API and optional /packages folder if you decide to share code later, but don’t start merging business logic yet.
+
+If anything fails, STOP and print the offending file and error—don’t silently “fix”.
+
+🧙‍♀️ Execution Script
+
+Paste this into Replit Ghostwriter and run it as-is:
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "🔄 Starting rollback + rebuild…"
+
+# 0) Display Node/npm versions (optional sanity check)
+node -v || true
+npm -v || true
+
+# 1) Clean the existing apps directory without touching .replit or user secrets
+echo "🧹 Cleaning /apps"
+rm -rf apps
+mkdir -p apps
+
+# 2) Root package.json: minimal controller with scripts and dependencies
+echo "📝 Writing root package.json"
+cat > package.json <<'JSON'
+{
+  "name": "spiral-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:journal": "npm run dev --prefix apps/spiral-journal",
+    "dev:author": "npm run dev --prefix apps/author-companion",
+    "dev:server": "NODE_ENV=development node server/index.js",
+    "dev:all": "concurrently -k -n journal,author -c auto \"npm:dev:journal\" \"npm:dev:author\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+JSON
+
+# 3) Install root dev dependencies (concurrently)
+echo "📦 Installing root dev dependencies"
+npm install --save-dev concurrently
+
+# 4) Scaffold fresh Vite React apps (non-interactive)
+echo "🛠 Creating Vite React apps"
+npm create vite@latest apps/spiral-journal -- --template react
+npm create vite@latest apps/author-companion -- --template react
+
+# 5) Install dependencies for each app
+echo "📦 Installing dependencies for each app"
+npm install --prefix apps/spiral-journal
+npm install --prefix apps/author-companion
+
+# 6) Force correct dev scripts with host/port/strictPort in each app’s package.json
+echo "📝 Patching app package.json scripts"
+for APP in spiral-journal author-companion; do
+  PORT="3000"
+  [[ "$APP" == "author-companion" ]] && PORT="3001"
+  if command -v jq >/dev/null 2>&1; then
+    jq --arg port "$PORT" '.scripts.dev = "vite --host 0.0.0.0 --port \($port) --strictPort" | .scripts.preview = "vite preview --host 0.0.0.0 --port \($port) --strictPort"' \
+      "apps/$APP/package.json" > "/tmp/$APP.pkg" && mv "/tmp/$APP.pkg" "apps/$APP/package.json"
+  else
+    sed -i \
+      -e 's/"dev": *"[^"]*"/"dev": "vite --host 0.0.0.0 --port '"$PORT"' --strictPort"/' \
+      -e 's/"preview": *"[^"]*"/"preview": "vite preview --host 0.0.0.0 --port '"$PORT"' --strictPort"/' \
+      "apps/$APP/package.json" || true
+  fi
+done
+
+# 7) Overwrite vite.config.js to enforce host/port/strictPort (JS version for Replit)
+echo "📝 Writing vite.config.js with 0.0.0.0 and strictPort"
+cat > apps/spiral-journal/vite.config.js <<'JS'
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    strictPort: true,
+    open: false
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 3000,
+    strictPort: true
+  }
+})
+JS
+
+cat > apps/author-companion/vite.config.js <<'JS'
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: '0.0.0.0',
+    port: 3001,
+    strictPort: true,
+    open: false
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 3001,
+    strictPort: true
+  }
+})
+JS
+
+# 8) (Optional) Basic Express API scaffold for future use
+echo "🛠 Setting up optional Express backend"
+mkdir -p server
+cat > server/index.js <<'JS'
+import express from 'express'
+import cors from 'cors'
+const app = express()
+const PORT = process.env.PORT || 5000
+app.use(cors({
+  origin: [
+    'http://0.0.0.0:3000',
+    'http://0.0.0.0:3001',
+    /\.replit\.dev$/
+  ],
+  credentials: true
+}))
+app.use(express.json())
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() })
+})
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`)
+})
+JS
+
+# 9) .replit config to launch both apps via dev-all script
+echo "📝 Creating .replit config"
+cat > .replit <<'REPLIT'
+run = "bash scripts/dev-all.sh"
+REPLIT
+
+# 10) Dev launcher script: ensures dependencies and starts both apps
+echo "📝 Creating scripts/dev-all.sh"
+mkdir -p scripts
+cat > scripts/dev-all.sh <<'BASH'
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure root dev dependency (concurrently) exists
+if ! npx --yes concurrently --version >/dev/null 2>&1; then
+  npm install --save-dev concurrently
+fi
+
+# Ensure each app has its node_modules
+[ -d apps/spiral-journal/node_modules ] || npm install --prefix apps/spiral-journal
+[ -d apps/author-companion/node_modules ] || npm install --prefix apps/author-companion
+
+# Start both dev servers; Replit will expose separate preview URLs for port 3000 and 3001
+npm run dev:all
+BASH
+chmod +x scripts/dev-all.sh
+
+# 11) Show final structure for sanity
+echo "📁 Final project structure:"
+ls -la
+echo
+echo "📁 Apps directory:"
+ls -la apps || true
+echo
+echo "📦 Spiral Journal dev script:"
+grep -n '"dev"' apps/spiral-journal/package.json || true
+echo
+echo "📦 Author Companion dev script:"
+grep -n '"dev"' apps/author-companion/package.json || true
+echo
+echo "🚀 Launching both servers…"
+bash scripts/dev-all.sh
+
+✅ Expected Results
+
+You will see two Vite servers spin up: one at 0.0.0.0:3000 for Spiral Journal and one at 0.0.0.0:3001 for Author Companion.
+
+Replit will automatically provide two separate preview URLs—no redirecting or proxying through localhost.
+
+The root scripts (dev:journal, dev:author, dev:all) and the .replit run script all work cleanly.
+
+The optional Express backend listens on port 5000 and can be reached via relative /api routes when you need it.
+
+🛑 If Something Breaks
+
+Immediately print the failing command, file path, and error message. Do not change the ports or insert proxies. The only acceptable fix is correcting a typo or misconfiguration while preserving this structure.
