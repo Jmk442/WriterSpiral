@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import LandingPage from "./pages/LandingPage";
 import SpiralJournal from "./pages/SpiralJournal";
+import WritersAssistant from "./pages/WritersAssistant";
 
 function Router() {
   return (
@@ -12,6 +13,8 @@ function Router() {
       <Route path="/" component={LandingPage} />
       <Route path="/app" component={SpiralJournal} />
       <Route path="/journal" component={SpiralJournal} />
+      <Route path="/writers-assistant" component={WritersAssistant} />
+      <Route path="/writers-assistant/*" component={WritersAssistant} />
       <Route component={SpiralJournal} />
     </Switch>
   );
