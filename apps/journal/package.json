@@ -1,0 +1,24 @@
+{
+  "name": "spiral-journal",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"NODE_ENV=development tsx server/index.ts\" \"vite --port 3000 --host 0.0.0.0\"",
+    "dev:server": "NODE_ENV=development tsx server/index.ts",
+    "dev:client": "vite --port 3000 --host 0.0.0.0",
+    "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist",
+    "start": "NODE_ENV=production node dist/index.js"
+  },
+  "dependencies": {
+    "@spiral/ui": "workspace:*",
+    "@spiral/config": "workspace:*",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "wouter": "^3.3.5",
+    "@tanstack/react-query": "^5.60.5",
+    "tsx": "^4.19.1",
+    "vite": "^5.4.19",
+    "@vitejs/plugin-react": "^4.3.2"
+  }
+}
