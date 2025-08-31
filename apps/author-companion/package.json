@@ -2,7 +2,7 @@
   "name": "author-companion",
   "version": "1.0.0",
   "scripts": {
-    "dev": "vite --port 5001",
+    "dev": "vite --host 0.0.0.0 --port ${PORT:-3001}",
     "build": "vite build",
     "preview": "vite preview"
   },
