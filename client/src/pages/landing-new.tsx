@@ -198,7 +198,7 @@ export default function LandingPage() {
                 })}
               </div>
               
-              <Link href="/journal">
+              <Link href="/app">
                 <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium" data-testid="button-start-journaling">
                   Start Journaling
                   <ArrowRight size={16} className="ml-2" />
@@ -231,15 +231,14 @@ export default function LandingPage() {
                 })}
               </div>
               
-              <Link href="/writer-assistant">
-                <Button 
-                  className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium" 
-                  data-testid="button-start-writing"
-                >
-                  Open Author Companion
-                  <ArrowRight size={16} className="ml-2" />
-                </Button>
-              </Link>
+              <Button 
+                onClick={() => window.open('http://localhost:3001', '_blank')}
+                className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium" 
+                data-testid="button-start-writing"
+              >
+                Open Author Companion
+                <ArrowRight size={16} className="ml-2" />
+              </Button>
             </Card>
           </div>
 

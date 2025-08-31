@@ -310,7 +310,7 @@ export default function SpiralJournal() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex gap-3 justify-center">
+                  <div className="flex gap-3">
                     <Button
                       onClick={saveEntry}
                       disabled={!content.trim()}
